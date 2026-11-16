@@ -1,0 +1,43 @@
+---
+title: MCP diagnostics
+description: Inspect a local Roves game and sample frame timings from an MCP client.
+---
+
+The Blitz development probe provides an experimental local MCP server. Build
+the probe with the Cargo feature `dev-mcp`. From
+`support/blitz-v8-probe/dev-mcp`, install the server dependencies with
+`npm ci` using Node 20 or later.
+
+Configure your MCP client to use stdio and replace the paths below with
+absolute paths on your system.
+
+```json
+{
+  "command": "node",
+  "args": [
+    "C:/roves/support/blitz-v8-probe/dev-mcp/server.mjs",
+    "C:/roves/roves-blitz-v8-probe.exe",
+    "C:/game/dist"
+  ]
+}
+```
+
+The first tool call opens the game in a diagnostic window with temporary
+saves. Closing the MCP connection closes the window and removes those saves.
+This procedure applies to the development probe. Packaged-game support and
+attachment to an already running game are planned.
+
+## Inspect the game
+
+- `evaluate_script` runs synchronous JavaScript in the game page. Return a
+  JSON value to inspect the page or confirm that an action changed its state.
+- `pixi_status` reports known PixiJS globals and describes a registered
+  scene and renderer. For a bundle that keeps the application private,
+  expose the application as `globalThis.__PIXI_APP__` in its diagnostic build.
+- `performance_sample` reports the last five seconds of available frame
+  timings. Compare counts and percentiles for the same gameplay action.
+  Session presentation counters describe submissions to the surface.
+  Use PresentMon to measure which frames reach the display on Windows.
+
+The source repository includes a [Roves agent skill](https://github.com/DRincs-Productions/roves/tree/codex/blitz/skills/roves)
+with a workflow for reproducing and measuring stutter.
