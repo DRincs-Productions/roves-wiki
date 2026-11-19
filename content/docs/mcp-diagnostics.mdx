@@ -36,6 +36,10 @@ attachment to an already running game are planned.
   expose the application as `globalThis.__PIXI_APP__` in its diagnostic build.
 - `performance_sample` reports the last five seconds of available frame
   timings. Compare counts and percentiles for the same gameplay action.
+  `step_phases` splits the time of each game tick into consecutive parts:
+  background tasks, the MCP request, animation-frame callbacks, promise
+  callbacks, timers and other event-loop work, and the remainder. It shows
+  which part grows during a slow tick, not which script is responsible.
   Session presentation counters describe submissions to the surface.
   Use PresentMon to measure which frames reach the display on Windows.
 
