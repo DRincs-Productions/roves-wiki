@@ -1,0 +1,247 @@
+---
+title: CEF Windows player (experimental)
+description: An experimental Windows player built on CEF, SDL3 and wgpu, with per-install saves, standard resource hints and an optional local MCP bridge.
+---
+
+<Callout type="warn" title="Experimental, Windows only">
+  The CEF player is a feasibility candidate. It is not part of any Roves release, and the
+  Servo-based [Roves Shell](/docs/shell) is still the supported way to ship a game. The
+  player package exists only as a workflow artifact of the engine CI. There is no download
+  link or release asset. This page doesn't claim anything about performance: no measurement
+  comparing this player with the Roves Shell or with Chrome has been published.
+</Callout>
+
+## What it is
+
+The CEF player runs your web game inside Chromium through the
+[Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef) (CEF 154). Chromium
+runs the page with its own V8 engine. Roves owns the window and the presentation:
+
+- **SDL3** creates the window and handles its events. Mouse, wheel, keyboard and text
+  events are forwarded to the page.
+- **wgpu** on Direct3D 12 composites the frames Chromium paints on the GPU and presents them.
+  No CPU copy happens on the presentation path.
+- Chromium's Windows **sandbox** stays on. Renderer processes run sandboxed, and CEF is not
+  forked.
+
+The player is a **Release** build. It serves your game from a loopback HTTP origin
+(`http://127.0.0.1:<port>`) and refuses navigations away from it as well as popups.
+
+### Startup and errors
+
+While the game loads, the window shows a dark startup screen with the Roves logo, the
+wordmark and a loading bar. That bar only means "something is happening": it doesn't
+report progress. The screen stays until the page has loaded **and** Chromium has painted a
+frame after loading, so players never see a blank white or black window. Input reaches the
+game only from that moment.
+
+If the game can't start, the screen becomes a dimmed failure screen and a native Windows
+dialog explains the problem and gives the path of the log. The game can't start when the
+page fails to load, the renderer crashes, or no frame arrives in time. A common cause of the
+last case is a PC without GPU-accelerated off-screen rendering.
+
+### Not implemented yet
+
+- Controller input and IME composition (typing in Chinese, Japanese, Korean, and so on).
+- Roves host services. The runtime documentation lists `game://`, Roves IPC, CSP and the
+  single-document policy as outside the player's current scope. Don't rely on
+  [roves-api](/docs/roves-api) features such as Steam or on-disk saves in this player.
+- Audio, gameplay and input in a real game have not been verified by CI yet.
+
+## Requirements
+
+| For | You need |
+| --- | --- |
+| Playing | Windows x64 and a GPU with a Direct3D 12 driver. The software renderer (WARP) produces no frame, so on such a system the player shows its failure screen. |
+| Your game | A static web build with `index.html` at its root, for example the `dist/` folder of a Vite project. No framework is required. |
+| Local MCP bridge (optional) | Node.js 20 or later, only on the development machine that runs the MCP server. |
+
+The package bundles the CEF runtime. When needed, it also includes a local copy of the
+Microsoft Visual C++ runtime. Players don't have to install anything.
+
+## Package layout
+
+```text
+my-game\
+  play.exe            start the game here (double click or shortcut)
+  play.dll            the player
+  libcef.dll, *.pak, locales\, ...   CEF runtime
+  game\               your web build, byte for byte
+  PROVENANCE.txt      commits, pins, build commands, licenses
+  provenance\         dependency lists and license texts
+  SHA256SUMS.txt
+```
+
+`play.exe` always loads the `game\` folder next to it. The working directory doesn't matter,
+so a shortcut opens the same game.
+
+## Saves: one profile per installation
+
+The player keeps Chromium's storage between launches. Everything the page stores in
+`localStorage`, IndexedDB or Cache Storage survives a restart. That includes the
+`localStorage` saves of a [Pixi'VN](https://pixi-vn.web.app/) game or any other web game.
+
+- Each installation gets its own profile under
+  `%LOCALAPPDATA%\Roves\Player\<exe name>-<hash>`. The hash comes from the installation
+  folder, so two different games that both ship a `play.exe` never share saves.
+- The first launch picks a loopback port and remembers it. Later launches reuse that port,
+  so the page origin and its storage stay the same.
+- Only one copy of an installation can run at a time. A second launch shows the message
+  "The game is already running" and exits without affecting the first one.
+- If another program holds the remembered port, the game won't start. A dialog asks the
+  player to close that program. The player never switches to another port, because that
+  would show an empty game with no saves.
+
+Limits:
+
+- **Moving or renaming the game folder starts a new, empty profile.** The old profile stays
+  under `%LOCALAPPDATA%` and is not migrated.
+- No uninstaller removes profiles.
+- On real hardware, CI checks only that the profile and the origin stay the same between
+  launches. It has not yet checked that a real game's own save survives a restart.
+
+### Updates and caching
+
+Every file is served with `Cache-Control: no-cache`, and the validators change with every
+launch. Chromium always checks with the player before reusing a cached file. After you
+replace the package, players never run old scripts mixed with new ones, even when a changed
+file kept its size and timestamp. The trade-off is that the first launch after a restart
+reads each file again from the package. There is no `immutable` or long-lived caching option.
+
+## Standard resource hints, no framework needed
+
+The player's static server is checked against a small page that uses only standard HTML,
+with no Pixi'VN, no framework and no build step. These patterns are covered:
+
+```html
+<link rel="modulepreload" href="./main.js">
+<link rel="preload" as="style" href="./style.css">
+<link rel="preload" as="fetch" href="./tiny.wasm" crossorigin>
+<script type="module" src="./main.js"></script>
+```
+
+- `modulepreload` loads a module that a later `import` reuses.
+- `preload as="style"` loads a stylesheet that is then applied.
+- `preload as="fetch" crossorigin` fetches a WebAssembly file, which then works with
+  `WebAssembly.instantiateStreaming`.
+- Each preloaded file is fetched once, with the right `Content-Type` for JS, CSS and WASM.
+- `Range` requests (used by audio and video) get partial `206` responses.
+
+The page passed all of these checks in headless Chrome against the player's server, and the
+engine CI now runs the same page inside the player and requires every check to pass. That CI
+run uses the software renderer, so it says nothing about a real GPU or a real game.
+
+## Local AI bridge (MCP), off by default
+
+A development build of the player can expose a local
+[MCP](https://modelcontextprotocol.io/) bridge. Through it, an AI agent or an IDE can read
+the running game's state and interact with it during development and playtests. This is the
+CEF counterpart of the probe described in [MCP diagnostics](/docs/mcp-diagnostics).
+
+The bridge is **off** unless the game starts with `--roves-mcp`, or its package contains the
+marker file `mcp\enabled`. Only MCP-enabled development packages contain that file. When
+the bridge is off, nothing is opened and nothing is logged.
+
+<Callout type="error" title="Never ship an MCP-enabled package to players">
+  Any program running as the same Windows user can read the session token and control the
+  game through the bridge. Only use MCP-enabled packages for development and testing.
+</Callout>
+
+### Connecting a client
+
+The MCP server is a small Node.js program in the package's `mcp\` folder. Its dependencies
+are already installed there. Register it as a stdio server in your MCP client:
+
+```json
+{
+  "mcpServers": {
+    "roves-game": {
+      "command": "node",
+      "args": ["C:/Games/my-game/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+Then start the game with a double click on `play.exe`. **Discovery** is automatic: on every
+tool call the server looks for running games, so you can start the client and the game in
+either order. If several games are running, add `"--pid", "<PID>"` to `args`. The error
+message lists the PIDs.
+
+| Tool | What it does |
+| --- | --- |
+| `get_state` | Origin, URL, title, load and startup state, whether input is ready, window size, frame and input counters, and the last 50 console lines. It runs no page script. |
+| `evaluate_script` | Runs synchronous JavaScript in the page (up to 16 KiB) and returns a JSON result (up to 64 KiB). Promises are refused. The page's CSP still applies. It can change the game state. |
+| `click` | Left click at a window point, in CSS pixels at zoom 1. |
+| `press_key` | Presses and releases one key from a fixed list: arrows, Enter, Escape, Space, Tab, Backspace, Delete, Home, End, PageUp, PageDown. |
+| `type_text` | Types up to 256 printable characters into the focused element. |
+
+`click`, `press_key` and `type_text` are refused until the game accepts input, which in a
+package means after the startup screen has handed over to the first game frame.
+
+### How it is protected
+
+- The game listens only on a local Windows named pipe that rejects remote clients. It never
+  opens a TCP port or a Chromium remote-debugging port.
+- Every connection must first send a random 256-bit token. The game writes the token to
+  `%LOCALAPPDATA%\Roves\mcp\<pid>.json` in your own profile and removes that file when it
+  closes.
+- Nothing is added to the page: the game can't see the bridge or the token.
+
+### What has been verified
+
+On a small test page, the bridge passed a full session in the engine CI (software renderer)
+and on a PC with a GeForce GTX 1050: script evaluation (values, exceptions, Promise
+refusal), a trusted click, an arrow key, typed text, and a clean exit. Not verified yet:
+the bridge inside a packaged game started with a double click, and any session on a real
+game.
+
+### Getting an MCP-enabled package
+
+Regular player artifacts never contain the bridge. The engine CI builds and uploads a
+separate MCP-enabled package only when a maintainer explicitly asks for it on the CEF
+development branch. No such package has been published yet.
+
+Current limits: there is no screenshot, hover, drag, wheel or modifier-key tool, and only
+one request runs at a time per connection.
+
+## Packaging your game (candidate integration)
+
+<Callout type="warn" title="Candidate, pending checks on real artifacts">
+  The options below are candidate integrations. They have not yet been verified end to end
+  against real player artifacts, so their names and behavior may change. Both use the
+  player artifact of a **successful** engine CI run as their base. There is no release
+  asset to point them at.
+</Callout>
+
+### roves-action
+
+A separate sub-action, `cef-windows`, would take a green engine CI run's player artifact,
+verify it against its `SHA256SUMS.txt` and replace its `game\` folder with your build. It
+leaves `play.exe`, `play.dll` and the CEF runtime untouched and regenerates the checksums
+and provenance. Nothing is compiled, and it runs only on Windows runners. The root
+[roves-action](/docs/action) keeps packaging with the Servo-based shell.
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `content-dir` | (required) | Your built web content, with `index.html` at its root. |
+| `base-run-id` | (required) | ID of a successful engine CI run whose player artifact is the base. Other runs are refused, and artifacts expire. |
+| `github-token` | `github.token` | Reads that run and downloads its artifact. Reading another repository's artifacts needs `actions:read` access to it. |
+| `enable-mcp` | `'false'` | Keep the local MCP bridge. Requires the run's MCP-enabled artifact and fails without it. |
+| `artifact-name` | `roves-game-cef` | Name of the output folder and zip. |
+
+### Roves Packmaster
+
+[Packmaster](/docs/packmaster) would offer a **CEF Windows player (experimental)** option
+under Advanced settings. You download and extract a successful run's player artifact, then
+pick its folder. Packmaster checks it against `SHA256SUMS.txt`, swaps in your build and
+writes `<name>_windows_cef.zip`. Compression, Steam and icon settings don't apply. A
+**local MCP bridge** checkbox, off by default, produces `<name>_windows_cef_mcp.zip` from an
+MCP-enabled artifact instead. Packmaster can't tell which CI run a folder came from, so
+choosing a green run is up to you.
+
+## Further reading
+
+The engine branch keeps the full runtime documentation, CI gates and evidence for this
+player in `support/cef-netrender-probe/README.md`. MCP client instructions are in
+`support/cef-netrender-probe/mcp/README.md`.
