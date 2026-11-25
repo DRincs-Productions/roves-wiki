@@ -9,9 +9,15 @@ import { clearContentCache } from "@drincs/roves-api/cache";
 await clearContentCache();
 ```
 
-Deletes the <DynamicLink href="/docs/integrations/content-packing">startup extraction
-cache</DynamicLink> — **not save data** — and closes the game, since that cache is the live
-document root while running. The next launch re-extracts fresh from the shipped bundle.
+Closes the game after resetting cached local game files — **never save data**.
+
+- **Roves player:** there is no extraction cache to clear, because the player serves your
+  game's files straight from its `game/` folder and revalidates every file on each launch.
+  The call keeps its contract and closes the game.
+- **Previous Servo-based Shell:** deletes the
+  <DynamicLink href="/docs/integrations/content-packing">startup extraction
+  cache</DynamicLink> and closes the game, since that cache is the live document root while
+  running. The next launch re-extracts fresh from the shipped bundle.
 
 <Callout title="No resume-in-place" type="warn">
 There is currently no way to clear the cache and keep playing, or to have the game relaunch

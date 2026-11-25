@@ -1,9 +1,7 @@
 ---
 title: GitHub Action
-description: roves-action — wire mach build/mach bundle into your own game's CI.
+description: roves-action — package your game with the Roves player in your own CI.
 ---
-
-See [MCP diagnostics](/docs/mcp-diagnostics) for the current development probe workflow.
 
 <Accordions>
 
@@ -24,23 +22,21 @@ are in the examples below.
 </Accordions>
 
 [`roves-action`](https://github.com/DRincs-Productions/roves-action) is a GitHub Action — a
-reusable, automated step for the kind of workflow described in the accordion above. It lets
-you delegate what you'd otherwise do by hand with the
-<DynamicLink href="/docs/shell">Shell</DynamicLink> or
-<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> to an online job instead — one
-GitHub starts for you on a Windows, macOS, or Linux machine on demand, to generate your
-package without you sitting in front of any of them.
+reusable, automated step for the kind of workflow described in the accordion above. It does
+what <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> does, in an online job
+GitHub starts for you on a Windows, macOS or Linux machine, so you never install anything on
+your own machine. You only provide your already-built web content.
 
-By default it packages your already-built web content into a native bundle the same way
-<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> does: it downloads the same
-prebuilt `roves_shell_<platform>[_steam].zip` release asset Packmaster itself uses and packs
-your content into it — nothing gets compiled, so there's no native toolchain to install at
-all. See [Advanced mode](#advanced-mode) below for the opt-in, slower path that compiles the
-engine from source instead.
+- **Desktop (Windows, macOS, Linux):** the action downloads the prebuilt
+  <DynamicLink href="/docs/player">Roves player</DynamicLink> for the runner's platform,
+  verifies it, puts your game in its `game/` folder, applies your game's icon and zips the
+  result. Nothing is compiled. Standard and Steam variants exist for every platform; Windows
+  also has an opt-in MCP-enabled development package.
+- **Android and iOS (experimental):** unchanged, still packaged with the previous
+  generation's native WebView tooling; see <DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
 
-The big advantage over Packmaster either way: this runs on whichever operating system you
-need — Windows, macOS, or Linux — as a GitHub-hosted job, without you ever installing
-anything on your own machine. You only ever provide your already-built web content.
+Use `DRincs-Productions/roves-action@v1` for the Roves player. `@v0` keeps the previous
+Servo-based desktop Shell. Upgrading from `@v0`? See [Migrating from @v0](#migrating-from-v0).
 
 <Accordions>
 
@@ -55,263 +51,182 @@ standard runners this action uses; private repos don't).
 
 </Accordions>
 
-## Base mode (the default)
+## Example
 
-Add [`DRincs-Productions/roves-action@v1`](https://github.com/DRincs-Productions/roves-action)
-as a step in your own workflow — this is the action that actually generates your game. Its
-only required input is `content-dir`, pointing at your already-built web content; every other input
-(see [Inputs](#inputs) below) defaults sensibly, and by default it produces a portable,
-no-install-step game for whichever platform the job runs on.
-
-Triggered by pushing a version tag, a matrix starts one job per desktop platform
-(`windows-latest`/`macos-latest`/`ubuntu-latest`) in parallel, each running this action once
-and uploading its own output to a real GitHub Release created first — the same
-create-then-upload shape this repo's own release workflows use:
+Triggered by pushing a version tag, a matrix starts one job per desktop platform in
+parallel. Each job runs the action once and uploads its zip to the tag's GitHub Release. The
+`steam` axis adds a Steam package per platform; drop it if you don't use Steam.
 
 ```yml
 name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ['v*']
+
+permissions:
+  contents: write
 
 jobs:
   create-release:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - name: create the GitHub Release for this tag
-        env:
+      - env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${{ github.ref_name }}" --title "My Game ${{ github.ref_name }}"
+        run: gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --title "My Game ${{ github.ref_name }}"
 
-  build-and-publish:
+  package:
     needs: create-release
-    permissions:
-      contents: write
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: windows-latest
-            os_name: windows
-          - platform: macos-latest
-            os_name: macos
-          - platform: ubuntu-latest
-            os_name: linux
-
-    runs-on: ${{ matrix.platform }}
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        steam: ['false', 'true']
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: build game content
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install && npm run build
+      - run: npm ci && npm run build
 
-      - name: build & bundle with Roves
-        id: roves
+      - id: roves
         uses: DRincs-Productions/roves-action@v1
         with:
           content-dir: dist
-          artifact-name: my-game_${{ matrix.os_name }}
+          steam: ${{ matrix.steam }}
+          artifact-name: my-game_${{ runner.os }}${{ matrix.steam == 'true' && '_steam' || '' }}
 
-      - name: upload to the release
-        env:
+      - env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "${{ github.ref_name }}" "${{ steps.roves.outputs.archive-path }}"
 ```
 
-### Inputs
-
-| Name | Description |
-| --- | --- |
-| `content-dir` | **Required.** Path to your already-built web content (e.g. a Vite/webpack `dist/` folder). |
-| `artifact-name` | Base name for the output folder and zip (default `roves-game`). |
-| `features` | `''` (default) or `'steam'`, for the <DynamicLink href="/docs/integrations/steam">Steam bridge</DynamicLink>. |
-| `deb` / `msi` / `dmg`, `package-name`, `package-version` | Build an installer instead of a portable bundle — see [Distributing installers](#distributing-installers) below. |
-| `html-file` | Entry HTML file, relative to `content-dir` (default `index.html`). |
-| `window-size` | Initial window size, e.g. `1280x720` (the default). |
-| `output` | Where the bundle gets written, relative to your repo root. Usually left unset — the action picks its own path and exposes it via `bundle-dir`/`archive-path` regardless. |
-| `diagnostic-script` | Ship a `diagnose.bat`/`diagnose.sh` alongside the bundle (portable/`msi`/`dmg`, not `deb`) that launches the game from a console and prints its exit code plus `roves.log` — for testers to run when a build appears to do nothing. Off by default. |
-| `bundle-params` | Extra launch arguments baked into the bundle, passed to the game every time it starts. |
-
-### Custom game icon
-
-| Name | Description |
-| --- | --- |
-| `icon-png` | Path to a window/taskbar icon (PNG). Works in either mode — `mach bundle` applies it after packaging, no compile needed. Not supported on macOS yet (its own Dock/app icon has no runtime override). |
-| `icon-ico` | Path to a Windows `.exe` icon (multi-size `.ico`). Windows only. Patches the bundled `play.exe`'s icon resource in place via `rcedit`, also no compile needed. |
-
-Leave both unset and Roves auto-detects an `icon.png`/`icon.ico` sitting directly in
-`content-dir` before falling back to its own default branding — many bundlers already emit
-one there for their own PWA manifest, so a game that already has one gets its own icon for
-free. An explicit `icon-png`/`icon-ico` above always wins over this.
-
-### Content packing
-
-How your content gets packed into the bundle — see
-<DynamicLink href="/docs/integrations/content-packing">Content packing</DynamicLink> for the
-full design (why, the boot-set/lazy-extraction split, the archive layout). These inputs are
-a direct passthrough to the matching `mach bundle` flags (see
-<DynamicLink href="/docs/shell#content-packing">the Shell page's own table</DynamicLink>):
-
-| Name | Description |
-| --- | --- |
-| `content-compress` | `auto` (default): pack into a handful of tar+zstd archives. `none`: copy in as loose, individually browsable files. |
-| `content-compression-level` | zstd level for `content-compress: 'auto'` (default `1`). Low by default — speed over ratio. |
-| `content-max-pack-size` | Split archives so none exceeds this size (default `500M`). |
-| `content-exclude` | Globs (one per line for more than one). Leave matching files as loose, uncompressed files (e.g. a save-data folder that shouldn't sit inside a read-only archive). |
-| `content-boot-include` | Globs (one per line for more than one). Extra files eagerly extracted at boot, beyond the html file, whatever it directly references and every JavaScript/CSS file (always extracted at boot since Shell `v0.7.6`). |
-
-### Outputs
-
-| Name | Description |
-| --- | --- |
-| `bundle-dir` | Absolute path to the unzipped bundle folder (named `artifact-name`) |
-| `archive-path` | Absolute path to `<artifact-name>.zip` |
-
-## Distributing installers
-
-Each platform also has one installable input, gated to its own OS — setting one on the
-wrong runner is silently ignored, so a single input set (even with more than one turned on)
-can stay the same across a matrix:
-
-| Platform (`runner.os`) | Installable input | Produces |
-| --- | --- | --- |
-| `Windows` | `msi: 'true'` | A real `.msi` (needs WiX's `candle`/`light` on `PATH` — this action adds it for you on `windows-latest`) |
-| `macOS` | `dmg: 'true'` | `play.app` wrapped in a `.dmg` |
-| `Linux` | `deb: 'true'` | A real `.deb` |
-
-The same matrix shape as [Base mode](#base-mode-the-default) above, with one installable
-input added per platform instead:
+**A Windows playtest build an AI agent can drive** (never ship it to players, see
+[Local MCP bridge](#local-mcp-bridge-enable-mcp)):
 
 ```yml
-name: Release
-
-on:
-  push:
-    tags:
-      - 'v*.*.*'
-
-jobs:
-  create-release:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: create the GitHub Release for this tag
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${{ github.ref_name }}" --title "My Game ${{ github.ref_name }}"
-
-  build-and-publish:
-    needs: create-release
-    permissions:
-      contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            os_name: windows
-            msi: 'true'
-          - platform: macos-latest
-            os_name: macos
-            dmg: 'true'
-          - platform: ubuntu-latest
-            os_name: linux
-            deb: 'true'
-
-    runs-on: ${{ matrix.platform }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: build game content
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm install && npm run build
-
-      - name: build & bundle with Roves
-        id: roves
-        uses: DRincs-Productions/roves-action@v1
-        with:
-          content-dir: dist
-          artifact-name: my-game_${{ matrix.os_name }}
-          msi: ${{ matrix.msi || 'false' }}
-          dmg: ${{ matrix.dmg || 'false' }}
-          deb: ${{ matrix.deb || 'false' }}
-          package-name: my-game
-          package-version: ${{ github.ref_name }}
-
-      - name: upload to the release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.ref_name }}" "${{ steps.roves.outputs.archive-path }}"
-```
-
-`package-name`/`package-version` name and version whichever installable format you asked
-for — ignored entirely when none of `deb`/`msi`/`dmg` are set. See
-<DynamicLink href="/docs/shell">the Shell section</DynamicLink> for what each format actually
-wraps under the hood.
-
-## Advanced mode
-
-Setting `advanced-mode: 'true'` kicks off a much slower, longer-running job: instead of using
-Roves' already-built files — ready to be packed straight into your game's bundle, the default
-— it compiles them itself from scratch, on the spot. That trades speed for a lot more control
-over how the engine gets built, entirely at your own risk.
-
-:::warning
-
-Setting any of the inputs below while `advanced-mode` is left at its default (`'false'`) fails the run with a clear error
-instead of silently ignoring it.
-
-:::
-
-<Accordions>
-
-<Accordion title="Inputs" id="advanced-mode-inputs">
-
-| Name | Description |
-| --- | --- |
-| `bootstrap` | Install the native build dependencies the compile step needs (default `true`). Set to `false` only if you already installed them yourself in an earlier step. |
-| `release` | Build with full optimizations. |
-| `dev` | Debug build (the default if `release`, `production`, and `profile` are all unset). |
-| `production` | Release build without debug assertions. |
-| `profile` | Build with a custom named profile instead of `dev`/`release`/`production`. |
-| `target` | Cross-compile for a different target triple. Leave unset for a normal desktop build. |
-| `features` | Extra engine features to enable, space-separated (e.g. `steam`). |
-| `media-stack` | Which media backend to build with: `gstreamer` for real audio/video, or `dummy` to skip it and avoid installing GStreamer at all (no audio/video playback). |
-| `jobs` | Limit how many build jobs run in parallel. |
-| `with-asan` / `with-tsan` | Build with AddressSanitizer / ThreadSanitizer, for tracking down memory or threading bugs. |
-| `with-debug-assertions` | Keep debug assertions even in an otherwise optimized build. |
-| `debug-mozjs` | Deprecated: built the previous JavaScript engine (SpiderMonkey) with debug assertions. Shell `v0.7.0` and later use V8 and ignore it. |
-| `with-frame-pointer` | Keep frame pointers in the build (helps diagnose hangs). |
-| `use-crown` | Enable the engine's own memory-safety lint tool during the build. |
-| `coverage` | Build with code-coverage instrumentation. |
-| `android` | Build the engine for Android (advanced mode; see the Android section for the supported APK path). |
-| `win-arm64` | Build for Windows on Arm64 instead of x64. |
-| `flavor` | Product flavor name, only relevant to Android packaging. |
-| `verbose` / `very-verbose` | Print more detail while building. |
-| `no-package` | Android only: skip packaging into a `.apk` after building. |
-| `build-params` | Any extra arguments to pass straight through to the build step, space-separated. |
-| `bin` | Point at a specific already-built binary instead of letting the action find the one it just built. |
-| `nightly` | Use a dated nightly build instead of the one just compiled. |
-
-</Accordion>
-
-</Accordions>
-
-```yml
-- name: build & bundle with Roves (advanced mode)
-  uses: DRincs-Productions/roves-action@v1
+- uses: DRincs-Productions/roves-action@v1
   with:
     content-dir: dist
-    advanced-mode: 'true'
-    media-stack: dummy
+    enable-mcp: 'true'
+    artifact-name: my-game_windows_mcp
 ```
+
+**An Android APK** (any Linux runner, nothing compiled):
+
+```yml
+- uses: DRincs-Productions/roves-action@v1
+  with:
+    content-dir: dist
+    android: 'true'
+    artifact-name: my-game_android
+```
+
+## Inputs
+
+| Name | Default | Description |
+| --- | --- | --- |
+| `content-dir` | (required) | Path to your already-built web content, with `index.html` at its root (e.g. a Vite `dist/` folder). On desktop it replaces the player's `game/` folder. |
+| `icon-png` | see [Project icon](#project-icon) | Square PNG project icon (16–2048 px, at most 8 MiB): window icon, macOS app icon, and the source of `play.exe`'s icon when `icon-ico` is unset. Android: launcher icon. Not supported with `ios`. |
+| `icon-ico` | see [Project icon](#project-icon) | Project `.ico`. Windows: `play.exe`'s icon. macOS/Linux: window icon source when there is no PNG. Not supported with `android` or `ios`. |
+| `steam` | `'false'` | Package the Steam variant (Steamworks redistributable next to the executable). |
+| `enable-mcp` | `'false'` | Windows only: package the MCP-enabled development player. Never ship it to players. Can't be combined with `steam`. |
+| `artifact-name` | `roves-game` | Base name for the zip and the folder inside it: `my-game` gives `my-game.zip` containing `my-game/`. |
+| `output` | `roves-bundle-output` | Where the package is assembled, relative to your repo root (replaced if it exists). Usually left unset: use the `bundle-dir`/`archive-path` outputs. |
+
+The Android (`android`, `bootstrap`, `android-*`) and iOS (`ios`, `ios-*`) inputs are
+described on the <DynamicLink href="/docs/mobile">Mobile</DynamicLink> page and in the
+action's [README](https://github.com/DRincs-Productions/roves-action#usage).
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `bundle-dir` | Absolute path to the unzipped package folder (named `artifact-name`). |
+| `archive-path` | Absolute path to `<artifact-name>.zip`. |
+| `mcp-enabled` | `'true'` when the package contains the local MCP bridge, else `'false'`. |
+| `icon-source` | Desktop: where the icons came from, e.g. `window project (game icon.png 512x512); executable project (ICO generated from game icon.png)`. |
+
+## Desktop packages
+
+| Runner | `steam` | `enable-mcp` | Your zip contains |
+| --- | --- | --- | --- |
+| Windows (x64) | `false` | `false` | `play.exe`, `play.dll`, the Chromium runtime, `game\`, `PROVENANCE.txt`, `SHA256SUMS.txt` |
+| Windows (x64) | `true` | `false` | the same plus `steam_api64.dll` |
+| Windows (x64) | `false` | `true` | the same plus `mcp\` (development only) |
+| macOS (arm64) | `false` | – | the `.app`, with your game in `Contents/Resources/game` |
+| macOS (arm64) | `true` | – | the same plus `Contents/MacOS/libsteam_api.dylib` |
+| Linux (x64) | `false` | – | the executable, the Chromium runtime, `chrome-sandbox`, `game/` |
+| Linux (x64) | `true` | – | the same plus `libsteam_api.so` |
+
+Before packaging, the action verifies the downloaded player (on Windows, every file against
+its `SHA256SUMS.txt`) and fails the run on any mismatch. The player's own files are never
+modified, except for the icons. The zip keeps macOS symlinks and Linux execute bits.
+
+Each desktop platform is packaged on its own runner (`windows-latest`, `macos-latest`,
+`ubuntu-latest`); there is no cross-building. The action doesn't sign or notarize anything:
+see <DynamicLink href="/docs/player#macos-first-launch">macOS first launch</DynamicLink> and
+<DynamicLink href="/docs/player#linux-sandbox">Linux sandbox</DynamicLink> for what players
+need to know.
+
+### Project icon
+
+Your game's icon comes first; the official Roves icon is the fallback.
+
+- **Window icon** (title bar, taskbar, Dock while running): `icon-png`, else
+  `content-dir/icon.png`, else the largest image in the project ICO (`icon-ico`, else
+  `content-dir/icon.ico` or `favicon.ico`).
+- **Windows `play.exe`** (Explorer, shortcuts): `icon-ico`, else an ICO generated from the
+  PNG above, else `content-dir/icon.ico` or `favicon.ico`, else the Roves icon.
+- **macOS app icon** (Finder, Launchpad, the Dock before launch): the resolved PNG,
+  converted to `.icns`.
+- **Linux**: only the window icon; the package has no `.desktop` entry.
+
+An explicit `icon-png`/`icon-ico` that breaks the limits (at most 8 MiB; PNG square, 16–2048
+px; ICO with a square largest image of at least 16 px) fails the run. An invalid file found
+in `content-dir` is a warning and the next source is tried. The startup screen always shows
+the Roves logo.
+
+### Steam
+
+`steam: 'true'` selects the Steam variant of the same player. The App ID comes from Steam's
+launch environment, else a development `steam_appid.txt` next to the executable (add it to
+your package yourself for local testing; Steam itself doesn't need it). Steam missing or not
+running is never fatal: the game plays as in the standard package. See
+<DynamicLink href="/docs/integrations/steam">Steam integration</DynamicLink>.
+
+### Local MCP bridge (`enable-mcp`)
+
+Windows only. With `'true'` the action packages the MCP-enabled development player: an AI
+agent or IDE connected through MCP can read the running game's state and console, run
+JavaScript in the page, click, press keys and type, which is useful for automated
+playtests. Any program running as the same Windows user can control the game through it:
+**development only, never ship that package to players**. With `'false'` the output never
+contains MCP files. `enable-mcp` with `steam`, or on macOS/Linux, fails the run. See
+<DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">the player's MCP
+section</DynamicLink> for connecting a client.
+
+## Migrating from @v0
+
+`@v1` packages the Roves player: it no longer compiles anything or bundles the Servo Shell
+for desktop, so every input that configured that build or bundle is gone. Passing a removed
+input makes GitHub warn about an unexpected input; it has no effect.
+
+| Removed input | Replacement |
+| --- | --- |
+| `advanced-mode`, `release`, `dev`, `production`, `profile`, `target`, `media-stack`, `jobs`, `with-asan`, `with-tsan`, `with-debug-assertions`, `debug-mozjs`, `with-frame-pointer`, `use-crown`, `coverage`, `win-arm64`, `verbose`, `very-verbose`, `build-params`, `bin`, `nightly` | None: the desktop player is prebuilt, with one configuration per platform. |
+| `features: steam` | `steam: 'true'` |
+| `html-file`, `window-size`, `bundle-params` | None: the player always opens `game/index.html` in its own window. |
+| `content-compress`, `content-compression-level`, `content-max-pack-size`, `content-exclude`, `content-boot-include` | None: `game/` holds your files as they are, served by the player. |
+| `deb`, `msi`, `dmg`, `package-name`, `package-version` | None yet: the output is a portable zip on every platform. |
+| `diagnostic-script` | None. |
+| `flavor`, `no-package` | None: they only applied to the desktop build, which Android never ran. |
+
+Other changes:
+
+- `android: 'true'` and `ios: 'true'` no longer need `advanced-mode: 'true'`.
+- `icon-png` is now the macOS app icon too, and `icon-ico` also feeds the window icon on
+  macOS/Linux when there is no PNG. An explicit invalid icon now fails the run.
+- New: `steam`, `enable-mcp`, and the `mcp-enabled`/`icon-source` outputs.
+- `@v0` keeps the Servo desktop Shell; the Roves player is `@v1`.

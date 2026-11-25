@@ -52,13 +52,15 @@ interface SavesApi {
   save's own content — see <DynamicLink href="/docs/integrations/saves">Save-game
   storage</DynamicLink>'s Steam Cloud section for why this, unlike `list()`, can see a save
   made on another machine before anything pulls it down locally.
-- **`isAvailable()`** is almost always `true` on desktop today; it exists for the future case
-  of a console port with no save API wired up yet, where every method here degrades to a
-  harmless default (`false`/`null`/`[]`) instead of throwing.
+- **`isAvailable()`** is `true` in a normally launched desktop game. It's `false` where there
+  is nowhere to store saves (for example a console port with no save API wired up yet), and
+  every method then degrades to a harmless default (`false`/`null`/`[]`) instead of
+  throwing.
 - **Large saves are fine.** A save of several megabytes, such as a visual novel's save with a
-  screenshot, writes quickly even when saved repeatedly. This needs `@drincs/roves-api` 0.9.1 or
-  later and Shell `v0.7.1` or later. On an older Shell the same call still works, only slower
-  for large saves.
+  screenshot, writes quickly even when saved repeatedly. The Roves player accepts saves up to
+  32 MiB each. With the previous Shell this needs `@drincs/roves-api` 0.9.1 or later and Shell
+  `v0.7.1` or later; on an older Shell the same call still works, only slower for large
+  saves.
 - Every method already catches its own errors and resolves to a safe default rather than
   rejecting — a failed save shows up as `write()`/`delete()` returning `false`, not as an
   unhandled promise rejection.

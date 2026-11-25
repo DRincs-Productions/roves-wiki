@@ -13,13 +13,15 @@ await invoke("exit");
 ```
 
 `invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T>` calls a native
-`roves:` command and returns its JSON-decoded result. Under the hood it's a plain
-`fetch("roves:<cmd>?<args>")` against the engine's own `roves:` custom protocol handler.
+command and returns its JSON-decoded result. In the
+<DynamicLink href="/docs/player">Roves player</DynamicLink> it's a same-origin `fetch()` to
+the player's host API (always a `POST`, since commands may change state); in the previous
+Servo-based Shell it's a `fetch("roves:<cmd>?<args>")` against the `roves:` protocol. The
+package detects which one is available.
 
-`roves:` is deliberately small and general-purpose — window/process lifecycle today, more
-as Roves grows its own native surface. Larger, self-contained SDKs (Steam) get their own
-dedicated protocol instead of being routed through here — see
-<DynamicLink href="/docs/roves-api/steam">steam</DynamicLink>.
+The command set is deliberately small and general-purpose: system information and
+window/process lifecycle. Larger, self-contained SDKs (Steam) get their own module instead of
+being routed through here — see <DynamicLink href="/docs/roves-api/steam">steam</DynamicLink>.
 
 Most of your game's code should reach for `process`/`steam`/`cache`/`saves` directly rather
 than calling `invoke()` by hand — it's exported mainly so those modules (and any future ones)
@@ -37,11 +39,33 @@ if (isAvailable()) {
 
 `isAvailable(): boolean` — synchronous, no `await` needed. `true` when this page is actually
 running inside Roves, `false` in a regular browser (or any other embedder). There's no
-build-time signal for this — instead, Roves injects `window.__ROVES__ = true` into every page
-as soon as `<head>` exists, before the page's own scripts run (mirroring how Tauri exposes
-`window.__TAURI_INTERNALS__`), and `isAvailable()` just reads that marker directly — no
-`fetch()` round trip. A plain browser never gets this marker, which is exactly what this
-reports as "unavailable".
+build-time signal for this — instead, Roves defines a `window.__ROVES__` marker before the
+page's own scripts run (mirroring how Tauri exposes `window.__TAURI_INTERNALS__`), and
+`isAvailable()` just reads that marker directly — no `fetch()` round trip. The Roves player
+defines it as a frozen object that also tells `roves-api` where its host API is; the
+previous Shell defined it as `true`. A plain browser never gets this marker, which is
+exactly what this reports as "unavailable".
+
+## `isMcpEnabled()`
+
+```ts
+import { isMcpEnabled } from "@drincs/roves-api/core";
+
+if (import.meta.env.DEV || isMcpEnabled()) {
+  enableAgentTestingHooks();
+}
+```
+
+`isMcpEnabled(): boolean` (since 0.10.0) — synchronous, and already final in your game's
+entry script. `true` only in the top-level game document of a Roves player whose
+<DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">local MCP
+bridge</DynamicLink> is running, which means an MCP client (an AI agent, an IDE) can inspect
+and drive the game. `false` in a regular browser, in standard and Steam packages, in older
+Shells, when the bridge failed to start, and in child frames.
+
+Use it to switch on development-only test hooks for agents, such as a playtesting bridge
+(Pixi'VN's `window.pixiVN`, for example). It is a capability hint, not a security boundary:
+any page can define the same global itself, so never gate secrets or privileges on it.
 
 Check this before calling into <DynamicLink href="/docs/roves-api/saves">`saves`</DynamicLink>
 (or any other Roves-only module) if your code might also run outside Roves — e.g. a browser
@@ -57,22 +81,21 @@ console.log(`${info.os_type} ${info.os_version} (${info.architecture})`);
 ```
 
 `systemInfo(): Promise<SystemInfo>` returns host OS and engine diagnostics — useful for bug
-reports and graphics-compatibility triage, since Servo has a different renderer than
-Chromium/WebKit and the same WebGL feature probes a game might already run don't tell the
-whole story:
+reports and graphics-compatibility triage:
 
 ```ts
 interface SystemInfo {
   os_type: string; // e.g. "windows", "macos", or a Linux distro id like "ubuntu"
-  os_version: string | null;
+  os_version: string | null; // null on Windows in the Roves player
   bitness: "64-bit" | "32-bit";
   architecture: string; // e.g. "x86_64", "aarch64"
-  engine_version: string; // the running Roves/Servo build's own version
+  engine_version: string; // e.g. "roves-cef-player cef-<CEF version>" in the Roves player
 }
 ```
 
 Field names deliberately mirror `@tauri-apps/plugin-os`'s (`type()`/`version()`/`arch()`) and
 the `os_info` crate's (`os_type`/`version`/`bitness`/`architecture`) own conventions.
-`engine_version` names the actual Servo fork build that's running — the equivalent of a
-"webview version" elsewhere, but naming the rendering engine itself rather than a wrapper
-around someone else's, which is what matters when triaging a graphics/rendering report.
+`engine_version` names the runtime that's running — the equivalent of a "webview version"
+elsewhere, which is what matters when triaging a graphics/rendering report. In the Roves
+player it includes the CEF (Chromium) version; in the previous Shell it named the Servo-based
+build.

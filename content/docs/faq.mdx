@@ -1,25 +1,60 @@
 ---
 title: FAQ
-description: Common questions about vendoring, forking, Tauri, and what Roves actually changes.
+description: Common questions about the Roves player, platforms, Tauri and Servo.
 ---
 
 <Accordions>
 
-<Accordion title="Is Roves a fork of Servo?" id="is-a-fork">
+<Accordion title="Which engine runs my game?" id="engine">
 
-No. It's a vendored, customized copy of Servo's tagged source — not a GitHub fork, not a
-submodule. See <DynamicLink href="/docs/getting-started">Getting Started</DynamicLink> for
-why, and the repo's `CUSTOMIZATIONS.md` for the full list of changes on top of upstream.
+On desktop (v0.9.0 and later), the <DynamicLink href="/docs/player">Roves player</DynamicLink>:
+Chromium, embedded through CEF, in a window Roves controls. Your game gets Chromium's
+web-platform support on Windows, macOS and Linux alike. Earlier releases used a Servo-based
+<DynamicLink href="/docs/shell">Shell</DynamicLink>; Android and iOS use the system WebView
+(see <DynamicLink href="/docs/mobile">Mobile</DynamicLink>).
 
 </Accordion>
 
-<Accordion title="Why vendor instead of fork?" id="why-vendor">
+<Accordion title="Is Roves still a fork of Servo?" id="is-a-fork">
 
-Servo's own repository is enormous (~1.3GB unpacked), almost entirely Web Platform Tests
-and perf benchmarks — irrelevant here. Maintaining a full GitHub fork of a repo that size
-for a handful of small, surgical UI/behavior changes was overkill. Downloading the tagged
-source zip once and applying targeted patches locally is far cheaper to maintain, and keeps
-every change reviewable as an actual diff instead of buried in fork history.
+The desktop player no longer uses Servo. The previous Servo-based Shell started as a
+vendored, customized copy of Servo's tagged source and is now maintained as Roves' own
+independent codebase; its tooling still builds the mobile packages. The repo's
+`CUSTOMIZATIONS.md` lists what that Shell changed on top of Servo.
+
+</Accordion>
+
+<Accordion title="Does the game run without a graphics card?" id="no-gpu">
+
+Yes. Where there's no usable GPU, or GPU frame sharing isn't available (some virtual
+machines and Linux drivers), the player switches to Chromium's software rendering
+automatically. The game looks the same but uses more CPU and can run slower in heavy scenes.
+See <DynamicLink href="/docs/player#device-compatibility">Device compatibility</DynamicLink>.
+
+</Accordion>
+
+<Accordion title="Is the Chromium sandbox on?" id="sandbox">
+
+Yes, on every platform. On Linux it needs unprivileged user namespaces or the setuid
+`chrome-sandbox` helper; if a game stops with "No usable sandbox!", run
+`sudo chown root:root chrome-sandbox && sudo chmod 4755 chrome-sandbox` once in the game
+folder. See <DynamicLink href="/docs/player#linux-sandbox">Linux sandbox</DynamicLink>.
+
+</Accordion>
+
+<Accordion title="macOS says the app can't be opened" id="macos-first-launch">
+
+The app isn't notarized. Right-click (or Control-click) it, choose **Open** and confirm, or
+remove the quarantine attribute with `xattr -dr com.apple.quarantine "My Game.app"`. Move the
+app to its final place before the first launch. See
+<DynamicLink href="/docs/player#macos-first-launch">macOS first launch</DynamicLink>.
+
+</Accordion>
+
+<Accordion title="Should I run the Windows build under Proton or Wine?" id="proton">
+
+No. Ship and run the native Linux build on Linux and Steam Deck; it's built for that
+platform's sandbox and graphics stack.
 
 </Accordion>
 
@@ -30,36 +65,36 @@ is a real, independent bridge; Roves has no Tauri runtime and doesn't need one.
 
 </Accordion>
 
-<Accordion title="Where do I ask questions about how Servo itself renders things?" id="servo-questions">
+<Accordion title="Where do I ask questions about how my page renders?" id="servo-questions">
 
-The [Servo wiki](https://servo.org) and Servo's own community — this documentation only
-covers what Roves specifically changes or adds on top of stock Servo. If it's about layout,
-rendering, or DOM/JS behavior that isn't touched by anything in `CUSTOMIZATIONS.md`, it's
-stock Servo behavior.
+In the Roves player, layout, rendering and DOM/JS behavior are Chromium's: if your game
+behaves the same in Chrome, the cause is in your game or in Chromium, not in Roves. For the
+previous Servo-based Shell, see [servo.org](https://servo.org) and Servo's own community.
 
 </Accordion>
 
 <Accordion title="My bundled build doesn't start and shows nothing — what do I do?" id="silent-launch">
 
-See <DynamicLink href="/docs/integrations/diagnostics">Diagnostics</DynamicLink> — check
-`roves.log` first.
+The Roves player shows a failure screen and a dialog explaining the problem. A game that
+stays on the startup screen on Linux is often the sandbox (see above). For the previous
+Shell, see <DynamicLink href="/docs/integrations/diagnostics">Diagnostics</DynamicLink> —
+check `roves.log` first.
 
 </Accordion>
 
 <Accordion title="Can I use Roves without Steam integration?" id="without-steam">
 
-Yes — Steam support is entirely opt-in, compiled in only with `--features steam`, and every
+Yes — Steam support is entirely opt-in: only the `_steam` packages contain it, and every
 function in <DynamicLink href="/docs/roves-api/steam">`@drincs/roves-api/steam`</DynamicLink>
-degrades to a harmless default when it isn't. A default build has none of it.
+degrades to a harmless default without it. A standard package has none of it.
 
 </Accordion>
 
 <Accordion title="Does Roves support mobile (iOS/Android)?" id="mobile">
 
 Early and experimental support, yes — see <DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
-Unlike desktop, it packages your game as a native Android WebView / iOS WKWebView app rather
-than through the Servo engine itself, and it's CLI-only for now (no Packmaster GUI, no
-`roves-action` iOS input yet). If you need more mature, polished mobile support alongside
+It packages your game as a native Android WebView / iOS WKWebView app rather than with the
+desktop player. If you need more mature, polished mobile support alongside
 desktop from the same codebase today, Tauri's multi-device support is still the more
 established option — see <DynamicLink href="/docs/getting-started/why">Why Roves?</DynamicLink>.
 

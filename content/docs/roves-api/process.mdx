@@ -15,8 +15,8 @@ await exit();
 Browsers (and Roves) only grant scripted `window.close()` on windows the *page itself*
 opened via `window.open()` — not on the top-level window a native shell created for you,
 which is the normal case for a game embedded in Roves. `exit()` instead asks the native
-side directly (`roves:exit`), which closes every open window through Roves' own
-window-management API — not the DOM API.
+side directly, which closes the game through Roves' own window-management path — the same
+path as the player closing the window — not the DOM API.
 </Callout>
 
 In Roves' usual single-window setup, closing the one window *is* quitting the app: once no

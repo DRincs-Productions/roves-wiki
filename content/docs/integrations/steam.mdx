@@ -4,29 +4,31 @@ description: Building Roves with Steamworks support and using it from your game.
 ---
 
 Roves has a built-in, opt-in Steamworks integration — a full wrapper (achievements, stats,
-DLC, overlay, store) talking to its own dedicated `steam:` protocol handler in the engine.
-It's entirely off by default and adds zero overhead when unused.
+DLC, overlay, store) that your game reaches through
+<DynamicLink href="/docs/roves-api/steam">`@drincs/roves-api/steam`</DynamicLink>. It's off
+in the standard packages.
 
-## Building it in
+## Getting a Steam package
 
-```bash
-./mach build --release --features steam
-```
+Every <DynamicLink href="/docs/player">Roves player</DynamicLink> platform is published twice:
+the standard package and a `_steam` package (`roves_shell_windows_steam.zip`,
+`roves_shell_macos_steam.zip`, `roves_shell_linux_steam.zip`) with the Steamworks
+redistributable next to the executable. Nothing is compiled on your side:
 
-Compile the flag in at build time — there's no runtime toggle. Every function in the
-JS-side wrapper degrades to a harmless default when Steam isn't compiled in, or isn't
-running, so you don't need a separate non-Steam build for players launching outside Steam.
+- **Packmaster:** in **Advanced → Steam**, turn on the toggle and enter your Steam App ID.
+  Packmaster uses the `_steam` package and writes a `steam_appid.txt` next to the game's
+  executable.
+- **GitHub Action:** set `steam: 'true'`.
 
-## Building it via Packmaster
+The App ID comes from Steam's launch environment; outside the Steam client, a
+`steam_appid.txt` next to the executable (Valve's convention for local testing) provides it.
+Steam itself sets the App ID once your game is published there.
 
-You don't need a Rust/Python toolchain to get a Steam-enabled build — [Roves
-Packmaster](https://github.com/DRincs-Productions/roves-packmaster) downloads a prebuilt shell
-rather than compiling one, and its published releases now include a Steam-enabled shell
-variant alongside the plain one. In Packmaster's "Steam" section, turn on the toggle and
-enter your Steam App ID; Packmaster downloads the matching `_steam` shell asset instead of
-the plain one and writes a `steam_appid.txt` next to the packaged game's executable (Valve's
-own convention for local testing outside the Steam client — Steam itself sets the App ID
-directly once your game is actually published there).
+Steam missing or not running is never fatal: every function in the JS-side wrapper degrades
+to a harmless default, so players launching outside Steam still play normally and you don't
+need a separate non-Steam build for them. On Linux and Steam Deck, ship the native Linux
+build (see <DynamicLink href="/docs/player#device-compatibility">Device
+compatibility</DynamicLink>).
 
 ## Using it from your game
 
@@ -40,8 +42,8 @@ if (await steam.isAvailable()) {
 ```
 
 See <DynamicLink href="/docs/roves-api/steam">roves-api → steam</DynamicLink> for the full
-API surface. A Steam-enabled build also gets automatic Steam Cloud sync for player saves —
-see <DynamicLink href="/docs/integrations/saves">Save-game storage</DynamicLink>.
+API surface. For how player saves relate to Steam Cloud, see
+<DynamicLink href="/docs/integrations/saves">Save-game storage</DynamicLink>.
 
 <Callout title="No Tauri, no window.__TAURI_INTERNALS__" type="info">
 This isn't the same code path as the Tauri build's Steam integration — Roves has no Tauri

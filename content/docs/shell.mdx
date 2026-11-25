@@ -1,15 +1,24 @@
 ---
-title: Shell
-description: The engine itself — a container that runs your built game.
+title: Servo Shell (previous generation)
+description: The previous Servo-based desktop Shell (releases up to v0.7.15), whose tooling still builds the mobile packages.
 ---
+
+<Callout title="Previous generation" type="warn">
+This page describes the **Servo-based Shell**, the desktop runtime of Roves releases up to
+v0.7.15. Since v0.9.0, desktop games run in the
+<DynamicLink href="/docs/player">Roves player</DynamicLink> (Chromium through CEF), and
+<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> and
+<DynamicLink href="/docs/action">roves-action</DynamicLink> `@v1` package that player
+instead. The Shell's `mach bundle` tooling is still what builds the
+<DynamicLink href="/docs/mobile">Android and iOS</DynamicLink> packages. The `mach build` and
+`mach bundle` desktop flags, content packing and installers below apply only to the Shell.
+</Callout>
 
 ## What the Shell is
 
-The Shell is **the heart of Roves** — the actual compiled engine binary. Everything else on
-this wiki (<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink>,
-<DynamicLink href="/docs/action">the GitHub Action</DynamicLink>) doesn't replace it — both
-just build or download this exact same Shell on your behalf and hand you the result already
-put together.
+The Shell was **the heart of Roves** before v0.9.0 — the compiled Servo-based engine binary.
+Packmaster and `roves-action@v0` build or download this Shell on your behalf and hand you the
+result already put together.
 
 As the name suggests, the Shell is a **container**: an empty, pre-built native application
 that knows how to load and run a *dist* — your game's already-built web output, whatever
@@ -21,10 +30,11 @@ Tauri or Electron shell plays, just for a different underlying engine; see
 
 ## The Shell is already built for you
 
-You don't need to compile anything to get a working Shell. Every tagged engine version
-publishes a ready-to-run Shell — with no game content in it yet — on the
-[Releases page](https://github.com/DRincs-Productions/roves/releases), starting at
-`v0.1.0`. Each platform is published **twice**: a plain build and a `_steam`-suffixed one
+You don't need to compile anything to get a working Shell. Every engine release from
+`v0.1.0` to `v0.7.15` published a ready-to-run Shell — with no game content in it yet — on
+the [Releases page](https://github.com/DRincs-Productions/roves/releases). From v0.9.0 on,
+assets with the same `roves_shell_<platform>.zip` names contain the
+<DynamicLink href="/docs/player">Roves player</DynamicLink> instead, with a different layout. Each platform is published **twice**: a plain build and a `_steam`-suffixed one
 compiled with the <DynamicLink href="/docs/integrations/steam">Steam bridge</DynamicLink>
 built in.
 

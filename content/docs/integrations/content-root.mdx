@@ -3,6 +3,15 @@ title: Content root & client-side routing
 description: Why your game boots at game://content/, and a known PixiJS asset-loading gotcha that comes with it.
 ---
 
+<Callout title="Previous Shell only" type="info">
+This page describes the previous Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink>
+(releases before v0.9.0). The <DynamicLink href="/docs/player">Roves player</DynamicLink>
+serves your game from a local `http://127.0.0.1:<port>/` origin, so `location.pathname` is
+`/` at boot, root-absolute asset paths resolve against your game, and libraries such as
+PixiJS see an ordinary `http` URL. Client-side routers using the History API or URL
+fragments work as on a static web host.
+</Callout>
+
 Roves serves your bundled content from a fixed virtual origin, `game://content/` — not the
 raw `file://<absolute path on the player's disk>/index.html` you might expect from a plain
 desktop wrapper. Your app also boots by requesting the *root* (`game://content/`), not

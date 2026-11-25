@@ -7,55 +7,66 @@ description: Roves in one page — what it is, and what it isn't.
 
 <Accordion title="What is Roves?" id="what-is-roves">
 
-Roves is a vendored, customized copy of [Servo](https://servo.org), used as a native runtime
-for a web-built game. It plays the same role a Tauri app or an Electron app would: take
-your already-built web content and turn it into a real, double-click-runnable desktop
-binary. See <DynamicLink href="/docs/getting-started/why">Why Roves?</DynamicLink> for how those three
+Roves is a native runtime for a web-built game. It plays the same role a Tauri app or an
+Electron app would: take your already-built web content and turn it into a real,
+double-click-runnable desktop game. Since v0.9.0 the desktop runtime is the
+<DynamicLink href="/docs/player">Roves player</DynamicLink>, built on Chromium (CEF). See
+<DynamicLink href="/docs/getting-started/why">Why Roves?</DynamicLink> for how the three
 compare.
 
 </Accordion>
 
 </Accordions>
 
-## Three ways to use Roves
+## Ways to use Roves
 
-Pick whichever fits how you already work — all three end up building the exact same
-engine/bundle underneath, so nothing here locks you in.
+Pick whichever fits how you already work. Both tools start from the same prebuilt player
+release and put your game in it, so nothing here locks you in.
 
 <Cards>
   <Card title="Packmaster" href="/docs/packmaster">
-    A desktop GUI for game developers who'd rather not touch Rust/Python at all — downloads
-    a prebuilt shell and packs your content into it.
+    A desktop GUI for game developers who'd rather not touch a command line: downloads the
+    prebuilt player and puts your game in it.
   </Card>
   <Card title="GitHub Action" href="/docs/action">
-    `roves-action`, for wiring this into your own game's CI without a full Roves checkout
-    in your repo.
+    `roves-action`, for packaging your game in your own CI.
   </Card>
-  <Card title="Shell" href="/docs/shell">
-    The raw engine itself: `mach build`/`mach bundle`, straight from a checkout. The most
-    control, and the least important for most users — most people reach it indirectly,
-    through one of the two above.
+  <Card title="Roves player" href="/docs/player">
+    The release assets themselves: download a player, replace its `game/` folder with your
+    build, and run it.
   </Card>
 </Cards>
 
-## What Roves changes, on top of upstream Servo
+## What the Roves player adds on top of Chromium
 
-- **No browser chrome.** No toolbar, no tabs, no address bar, no page-reload/back-forward
-  shortcuts — this is meant to look and behave like a native app window, not a browser.
-- **A single executable.** `mach bundle` produces one binary (`play.exe` / `play.app` /
-  `play`) with your game's content either packed in or sitting next to it — no separate
-  launcher process, no bundled `roves-content-packer` binary.
-- **A branded boot splash**, shown immediately and held up through both packed-content
-  extraction and your page's own initial load, instead of a blank, undefined-content, or
-  black window while either is still working.
-- **A `roves:` protocol bridge** (see <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>)
-  exposing window/process lifecycle, Steam, and cache-clearing to your page's own JS — no
-  Tauri-style `invoke()` runtime, no `window.__TAURI_INTERNALS__` equivalent required.
-- **Optional Steam integration**, gated behind `--features steam`, degrading to harmless
-  defaults when Steam isn't running or wasn't compiled in.
+- **No browser chrome.** No toolbar, no tabs, no address bar, no reload or back/forward:
+  one game window that looks and behaves like a native app. The game is a single document;
+  reloads and navigations away from it are blocked, and external links open in the system
+  browser.
+- **A branded startup screen**, shown until your game paints its first frame, instead of a
+  blank window while it loads.
+- **Your project icon** for the window and the executable or app icon.
+- **Persistent saves** in a per-installation player profile.
+- **A host API** for your page's own JS (see
+  <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>): saves, process control,
+  system information and Steam, without a Tauri-style runtime.
+- **Optional Steam integration** in the `_steam` packages, degrading to harmless defaults
+  when Steam isn't running.
+- **An optional local MCP bridge** (Windows development package only) so AI agents can
+  inspect and drive the game during playtests.
+- **Software rendering fallback** on machines without a usable GPU, so the game runs almost
+  anywhere. See <DynamicLink href="/docs/player#device-compatibility">Device
+  compatibility</DynamicLink>.
 
-Every one of these is documented — file touched, what changed, why — in
-[`CUSTOMIZATIONS.md`](https://github.com/DRincs-Productions/roves/blob/main/CUSTOMIZATIONS.md),
-with a matching, machine-applicable patch under
-[`patches/`](https://github.com/DRincs-Productions/roves/tree/main/patches). Anything not
-listed there is stock Servo behavior — check [servo.org](https://servo.org) for that.
+## The previous generation: the Servo-based Shell
+
+Releases before v0.9.0 shipped a desktop <DynamicLink href="/docs/shell">Shell</DynamicLink>
+built from [Servo](https://servo.org). Its tooling is still what builds the
+<DynamicLink href="/docs/mobile">Android and iOS</DynamicLink> packages.
+
+Every change that Shell made on top of Servo is documented — file touched, what changed,
+why — in
+[`CUSTOMIZATIONS.md`](https://github.com/DRincs-Productions/roves/blob/main/CUSTOMIZATIONS.md).
+Roves is maintained as its own independent codebase rather than as a set of patches on
+top of Servo, so the source code itself is the reference. Anything not listed there
+generally behaves as in Servo — check [servo.org](https://servo.org) for that.

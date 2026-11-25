@@ -4,27 +4,25 @@ description: Tauri vs. Electron vs. Roves — what actually differs, and why.
 ---
 
 If you already build your game as a web app, you have three broad ways to ship it as a
-native desktop binary. They differ in exactly one thing: **what actually renders your
-HTML/CSS/JS.**
+native desktop binary. They differ in **what actually renders your
+HTML/CSS/JS** and in what ships around it.
 
-What sets Roves apart from the other two isn't just "a different rendering engine" — it's
+What sets Roves apart from the other two is that it is
 built around a few choices specific to games:
 
 - **Built for games, not general-purpose apps.** Roves isn't a general embeddable web view
   with a game running inside it — no address bar, no tabs, no browser chrome to strip away.
   Every design choice, from window handling to <DynamicLink href="/docs/integrations/steam">Steam
   integration</DynamicLink>, starts from "this is a game," not "this is a generic app."
-- **Fast repeat launches.** The first launch caches the files your game actually needs to
-  boot — especially valuable when your content ships compressed (see
-  <DynamicLink href="/docs/integrations/content-packing">Content packing</DynamicLink>) —
-  so every launch after that is close to instant, not re-extracting from scratch.
+- **A game-focused player.** A startup screen until your first frame, your project icon,
+  persistent saves per installation, optional Steam support, and a software rendering
+  fallback so the game runs even without a usable GPU. See
+  <DynamicLink href="/docs/player">Roves player</DynamicLink>.
 - **A GUI, not just a toolchain.** <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink>
   packages your game with a few clicks, no command line or Rust/Python toolchain required.
-- **Rust, not Node.js.** Roves itself is written in Rust — lighter on memory and startup
-  than the Node.js runtime Electron/NW.js bundle alongside their browser, with fewer
-  platform-specific compatibility surprises.
-- **Only enough engine to run a game, not a whole browser.** See "Roves: a real engine, not
-  the OS's webview and not a full browser" below for what that actually means in practice.
+- **Rust, not Node.js.** The player around Chromium is written in Rust. There's no Node.js
+  runtime inside your game and no privileged API exposed to the page: your game talks to
+  Roves only through <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>.
 
 ## Tauri vs Roves
 
@@ -73,31 +71,31 @@ completely under your control.
 - **Best for:** apps that need broad, guaranteed-consistent web-platform support and can
   afford the size.
 
-## Roves: a real engine, not the OS's webview and not a full browser
+## Roves: Chromium as a game player
 
-Roves bundles [Servo](https://servo.org) — a modern web engine written from scratch in
-Rust, not a stripped-down repurposed browser. Like Electron, it's one self-contained
-binary with a pinned, consistent engine version you control, not whatever the OS happens
-to have. Unlike Electron, it isn't shipping (or paying the size/memory cost of) an entire
-general-purpose browser — no dev tools, no extension system, no multi-process browser
-chrome, none of Node's own runtime — just enough engine to render your own game.
+On desktop, Roves embeds Chromium through the
+[Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef) (CEF). Like
+Electron, it ships one pinned Chromium version, identical on Windows, macOS and Linux, so your
+game renders the same everywhere and behaves as it does in Chrome. Unlike Electron, there is
+no Node.js runtime and no general-purpose app framework around it: Roves owns a single game
+window, keeps Chromium's sandbox on, and adds only what a game needs (startup screen, icon,
+saves profile, Steam, and an optional local MCP bridge for development).
 
-Being honest about the trade-off: Servo is younger and less complete than Chromium or the
-mature system webviews Tauri relies on. Web-platform coverage is real but not exhaustive,
-and it's under active development rather than a decade-plus-mature target. Roves is the
-right fit for a game's own bundled, controlled UI — not for embedding arbitrary third-party
-web content and expecting perfect compatibility.
+Being honest about the trade-off: bundling Chromium makes the download larger than a Tauri
+app, in the same range as Electron. In exchange you get Chromium's full web-platform support
+and one engine to test against.
+
+Releases before v0.9.0 used a Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink>
+instead; see that page for its history.
 
 ## In short
 
 | | Engine | Size | Consistency |
 | --- | --- | --- | --- |
 | Tauri | OS's system webview | Smallest | Varies by OS/webview version |
-| Electron / NW.js | Bundled Chromium + Node | Largest | Fully consistent |
-| Roves | Bundled Servo | In between | Fully consistent |
+| Electron / NW.js | Bundled Chromium + Node | Large | Fully consistent |
+| Roves | Bundled Chromium (CEF), no Node | Large | Fully consistent |
 
-If your game is a fairly standard web app and you want the smallest download, use Tauri.
-If you need guaranteed, bleeding-edge web-platform completeness and size isn't a concern,
-a Chromium-based shell is the safer bet. If you want a single consistent engine you fully
-control without paying full-browser weight for it — and your game's UI is the only thing
-that needs to render — that's what Roves is for.
+If your game is a fairly standard web app and you want the smallest download, use Tauri. If
+you want a consistent Chromium on every desktop platform, packaged as a game rather than a
+general app, with saves, Steam and a GUI packager ready to use, that's what Roves is for.

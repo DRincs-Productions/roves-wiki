@@ -3,54 +3,54 @@ title: Introduction
 description: What Roves is, and where to go next.
 ---
 
-**Roves** is a modern web engine built from scratch, not a repurposed browser, used as a
-native runtime for shipping web-built games as real desktop apps — and it's a customized,
-vendored fork of [Servo](https://servo.org).
+**Roves** turns a web-built game into a native app for players. You build your game however
+you already do (React, Vue, Vite.js, plain HTML/CSS/JS: anything that runs in a browser).
+Roves takes that built output and produces a double-click-runnable game for Windows, macOS
+and Linux.
 
-You build your entire game however you already do (React, Vue, Vite.js, plain
-HTML/CSS/JS — anything that runs in a browser). Roves takes that built output and produces
-either a double-click-runnable portable executable or a real installer for Windows, macOS,
-and Linux — with your content either sitting next to it or packed straight into the bundle.
-Early, more experimental packaging for Android and iOS is also available, as a native
-WebView/WKWebView app rather than through the Servo engine itself — see
+On desktop, your game runs in the <DynamicLink href="/docs/player">Roves player</DynamicLink>
+(since v0.9.0): Chromium, embedded through CEF, inside a game window that Roves controls,
+with a startup screen, your project icon, persistent saves, optional Steam support and an
+optional local bridge for AI agents during development. Early, more experimental packaging
+for Android and iOS is also available, as a native WebView/WKWebView app; see
 <DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
 
 <Cards>
+  <Card title="Roves player" href="/docs/player">
+    The desktop player: platforms, package layout, saves and device compatibility.
+  </Card>
   <Card title="Packmaster" href="/docs/packmaster">
-    A desktop GUI for packaging your game — no Rust/Python needed.
+    A desktop GUI for packaging your game, with no toolchain to install.
   </Card>
   <Card title="GitHub Action" href="/docs/action">
-    `roves-action` — wire this into your own game's CI.
+    `roves-action`: wire this into your own game's CI.
   </Card>
   <Card title="VS Code Extension" href="/docs/vscode">
-    Run your build locally from your editor — the fastest local edit-reload loop.
-  </Card>
-  <Card title="Shell" href="/docs/shell">
-    The raw engine: `mach build`/`mach bundle`, every flag. Least important for most users.
+    Run your build locally from your editor.
   </Card>
   <Card title="Mobile" href="/docs/mobile">
-    Android and iOS packaging — early and experimental, native WebView-based.
+    Android and iOS packaging: early and experimental, native WebView-based.
   </Card>
   <Card title="roves-api" href="/docs/roves-api">
     The JS/TS bridge your game's own code talks to Roves through.
   </Card>
   <Card title="Integrations" href="/docs/integrations">
-    Content packing, Steam integration, and diagnostics, in depth.
+    Steam integration, saves and diagnostics, in depth.
   </Card>
   <Card title="Why Roves?" href="/docs/getting-started/why">
-    Tauri vs. a bundled Chromium (Electron) vs. Roves — and why this exists at all.
+    Tauri vs. Electron vs. Roves, and why this exists at all.
   </Card>
 </Cards>
 
 ## What Roves is built from
 
-Roves is not a from-scratch engine — it's upstream [Servo](https://servo.org), a web
-engine written in Rust from the ground up (not a fork of Chromium/WebKit). Under the hood,
-a handful of Rust libraries handle the technical heavy lifting: one opens and manages the
-game window, another draws everything using your graphics card so it stays smooth, and
-another keeps your web content running safely walled off from the rest of the app — the
-same trick real web browsers use to stop one broken tab from taking down the whole browser.
-None of this needs any attention from you; it's just what makes Roves fast and reliable
-without extra work on your end. Rust's own portability is also *why* the console ports on
-the roadmap (Switch, PlayStation, Xbox) are realistic at all —
-several already have community Rust toolchains (`nx`, `ctru-rs`, `rust-psp`, `vitasdk-rs`).
+The desktop player is written in Rust and built on maintained libraries: Chromium through
+the [Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef) renders and
+runs your game, SDL3 opens the window and handles input, and wgpu presents Chromium's frames
+on your graphics card (Direct3D 12, Metal or Vulkan). Chromium's own sandbox keeps your game
+walled off from the rest of the system, the same way it isolates a tab in Chrome. None of
+this needs attention from you.
+
+Releases before v0.9.0 shipped a desktop <DynamicLink href="/docs/shell">Shell</DynamicLink>
+based on [Servo](https://servo.org), a web engine written in Rust. That Shell is the previous
+generation; its tooling still builds the Android and iOS packages.

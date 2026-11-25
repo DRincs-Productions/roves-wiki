@@ -32,8 +32,17 @@ below.
 
 ## Where saves actually land
 
-You never choose a path yourself — Roves picks one based on how the exact binary the player
-is running was shipped, and creates the folder for you the first time it's needed:
+You never choose a path yourself — Roves picks one and creates the folder for you the first
+time it's needed.
+
+**Roves player (v0.9.0 and later):** saves are files in the `saves` folder of the
+installation's player profile, next to Chromium's own storage (`localStorage`, IndexedDB).
+See <DynamicLink href="/docs/player#saves-one-profile-per-installation">the player's profile
+folders</DynamicLink> for each platform. Saves survive restarts and updates of the game
+folder; moving or renaming the game folder starts a new profile.
+
+**Previous Servo-based Shell:** the location depends on how the exact binary the player is
+running was shipped:
 
 | How the game was shipped | Save location |
 | --- | --- |
@@ -84,7 +93,7 @@ input.onchange = async (e) => {
 input.click();
 ```
 
-Roves intercepts both transparently — on desktop, a save export pops a native "Save As" dialog
+The previous Servo-based Shell intercepts both transparently — on desktop, a save export pops a native "Save As" dialog
 (with a Downloads-folder default) and an import opens a native "Open" dialog there too; on
 Android and iOS, export writes straight into a player-visible folder (see
 <DynamicLink href="/docs/mobile">Mobile</DynamicLink>) and import opens each platform's own
@@ -98,6 +107,11 @@ On desktop the Save File dialog's filename field accepts normal keyboard typing,
 layout-aware SDL text input; you can replace the suggested filename before choosing **Save**.
 
 ## Steam Cloud sync
+
+<Callout title="Previous Shell" type="info">
+The automatic Steam Cloud mirroring below is the previous Servo-based Shell's behavior. In
+the Roves player, `saves` writes to the player profile on disk only.
+</Callout>
 
 Build with `--features steam` (see
 <DynamicLink href="/docs/integrations/steam">Steam integration</DynamicLink>) and, whenever a

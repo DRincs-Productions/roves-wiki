@@ -3,15 +3,21 @@ title: Content packing
 description: How --content-compress=auto packs your game and extracts it back at launch.
 ---
 
+<Callout title="Previous Shell only" type="info">
+Content packing applies to the previous Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink>
+(releases before v0.9.0). The <DynamicLink href="/docs/player">Roves player</DynamicLink>
+doesn't pack or extract anything: your build sits as-is in the package's `game/` folder and
+the player serves it directly.
+</Callout>
+
 By default, `mach bundle` doesn't ship your game's web content as loose, individually
 browsable files. It packs your content directory into a handful of tar+zstd archives via
 `roves-content-packer` (built once, on the machine running `mach bundle` — never shipped in
 the final bundle), then the engine binary extracts them back to plain files **in-process**,
 at launch time, using that same crate linked in as a library. See
 <DynamicLink href="/docs/shell#content-packing">the Shell page's own "Content packing"
-table</DynamicLink> for the exact flags (`mach bundle`) or
-<DynamicLink href="/docs/action#content-packing">the Action page's</DynamicLink> (its
-matching inputs) that tune or disable any of this.
+table</DynamicLink> for the exact flags (`mach bundle`) that tune or disable any of this
+(`roves-action@v0` had matching inputs).
 
 ## Boot set vs. lazy extraction
 

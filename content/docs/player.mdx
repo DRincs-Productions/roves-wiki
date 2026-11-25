@@ -1,0 +1,269 @@
+---
+title: Roves player
+description: The desktop player for Windows, macOS and Linux, built on Chromium (CEF), with persistent saves, a project icon, Steam support and an optional local MCP bridge.
+---
+
+Since **v0.9.0**, Roves runs your game on desktop with the **Roves player**. The player
+embeds Chromium through the
+[Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef) (CEF), so your game
+gets Chromium's rendering, JavaScript engine and web-platform support on every desktop
+platform. Roves owns the window, the presentation, the startup screen and the services your
+game reaches through <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>.
+
+It replaces the previous Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink> on
+desktop. Android and iOS packages are unchanged: see
+<DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
+
+| Platform | Architecture | Graphics |
+| --- | --- | --- |
+| Windows | x64 | Direct3D 12 |
+| macOS | Apple silicon (arm64) | Metal |
+| Linux | x64 | Vulkan; X11, and Wayland through Xwayland |
+
+Where no GPU path is available, the player switches to Chromium's software rendering by
+itself. See [Device compatibility](#device-compatibility).
+
+## Downloads
+
+Every engine release from v0.9.0 on publishes the player on the
+[Releases page](https://github.com/DRincs-Productions/roves/releases):
+
+| Asset | What it is |
+| --- | --- |
+| `roves_shell_windows.zip`, `roves_shell_macos.zip`, `roves_shell_linux.zip` | The standard player for each platform. |
+| `roves_shell_windows_steam.zip`, `roves_shell_macos_steam.zip`, `roves_shell_linux_steam.zip` | The same player with Steamworks enabled (see <DynamicLink href="/docs/integrations/steam">Steam integration</DynamicLink>). |
+| `roves_shell_windows_mcp.zip` | **Development only.** The Windows player with the [local MCP bridge](#local-ai-bridge-mcp-off-by-default) turned on, so AI agents can drive the game. Never ship it to players. |
+| `SHA256SUMS.txt` | Checksums of every asset above. |
+
+Each zip is a complete, runnable player with a small sample game in its `game/` folder. To
+ship your own game, replace `game/` with your build. You don't need to do that by hand:
+<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> and the
+<DynamicLink href="/docs/action">GitHub Action</DynamicLink> download the right asset, put
+your build in `game/`, apply your project icon and zip the result.
+
+## What the player does
+
+- **One window, one game.** No browser toolbar, tabs or address bar. The game is a single
+  document: reloads and navigations away from the game are blocked, so the player can't lose
+  the running game by accident. Routers that use the History API or URL fragments work
+  normally.
+- **External links** open in the system browser, not inside the game window.
+- **A startup screen** with the Roves logo and wordmark stays up until your game has loaded
+  and painted its first frame, so players never see a blank white or black window. Input
+  reaches the game from that moment.
+- **Your project icon** is used for the window (title bar, taskbar, Dock) and, on Windows
+  and macOS, for the executable or app icon. The icon comes from your game's `icon.png`,
+  else `icon.ico` or `favicon.ico` at the root of your build. Without one, the Roves icon
+  is used. Packmaster and the GitHub Action apply it when they package your game.
+- **Saves persist.** Everything your game stores in `localStorage`, IndexedDB or Cache
+  Storage, and the files written through
+  <DynamicLink href="/docs/roves-api/saves">roves-api's saves</DynamicLink>, are kept in the
+  player profile and survive restarts. See [Saves](#saves-one-profile-per-installation).
+- **The Chromium sandbox stays on** on every platform. Your game's page runs in sandboxed
+  renderer processes, as in Chrome.
+
+If the game can't start (the page fails to load, the renderer crashes or no frame arrives),
+the startup screen turns into a failure screen and a dialog explains the problem.
+
+### Your game
+
+The player opens `game/index.html`, served from a local address only the player uses
+(`http://127.0.0.1:<port>`). Any static web build works: the `dist/` folder of a Vite
+project, or the output of any other bundler. No framework is required. Standard resource
+hints such as `<link rel="modulepreload">` and `<link rel="preload">` (including WebAssembly
+with `as="fetch" crossorigin`) work, and audio and video get the partial responses they
+need for seeking.
+
+Every file is revalidated on each launch, so after an update players never run old scripts
+mixed with new ones.
+
+### Known limitations
+
+- Controller (gamepad) input and IME composition (typing Chinese, Japanese, Korean and
+  similar languages) are not supported yet.
+- The macOS app and the Windows `play.exe` are not code-signed or notarized. Signing them
+  is part of your own release process.
+
+## Package layout
+
+<Tabs items={['Windows', 'macOS', 'Linux']}>
+<Tab value="Windows">
+
+```text
+my-game\
+  play.exe            start the game here (double click or shortcut)
+  play.dll            the player
+  libcef.dll, *.pak, locales\, ...   Chromium runtime
+  icon.png            your window icon, when your game has one
+  game\               your web build
+  PROVENANCE.txt      versions and licenses
+  SHA256SUMS.txt
+```
+
+`play.exe` always loads the `game\` folder next to it, whatever the working directory, so
+shortcuts work. The package includes everything it needs, including the Microsoft Visual C++
+runtime when required: players don't install anything.
+
+</Tab>
+<Tab value="macOS">
+
+A single `.app` bundle. Your game is in `Contents/Resources/game/`, the window icon in
+`Contents/Resources/icon.png`, and the app icon is the `.icns` file the bundle names.
+
+</Tab>
+<Tab value="Linux">
+
+```text
+my-game/
+  <executable>        start the game here
+  libcef.so, *.pak, locales/, ...   Chromium runtime
+  chrome-sandbox      Chromium's sandbox helper
+  icon.png            your window icon, when your game has one
+  game/               your web build
+```
+
+Extract the zip **keeping file permissions** (a normal `unzip` does), so the executable and
+`chrome-sandbox` stay executable. The package has no `.desktop` launcher entry. Don't run
+the game as root.
+
+</Tab>
+</Tabs>
+
+## Saves: one profile per installation
+
+The player keeps Chromium's storage between launches, in a profile folder per installation:
+
+| Platform | Profile folder |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\Roves\Player\<exe name>-<hash>` |
+| macOS | `~/Library/Application Support/Roves/Player/<app name>-<hash>` |
+| Linux | `$XDG_CONFIG_HOME/Roves/Player/<name>-<hash>`, by default `~/.config/Roves/Player/…` |
+
+- The hash comes from the installation folder, so two different games never share saves,
+  even with the same executable name.
+- The page's origin stays the same between launches, so origin-based storage keeps working.
+- Only one copy of an installation runs at a time. A second launch shows "The game is
+  already running" and exits without touching the first one.
+- In the rare case another program holds the port the game used before, the game doesn't
+  start and a dialog asks the player to close that program. The player never switches to a
+  new port, because that would show an empty game with no saves.
+
+Limits:
+
+- **Moving or renaming the game folder starts a new, empty profile.** The old profile stays
+  where it was and is not migrated. On macOS, keep the app in a stable place (for example
+  `/Applications`) before playing; see the first-launch notes below.
+- Profiles aren't removed when the game folder is deleted.
+
+## Device compatibility
+
+The player is designed to run on almost any desktop PC from the last several years.
+
+- **With a GPU**, the player shares Chromium's frames with its window directly on the GPU
+  (Direct3D 12, Metal or Vulkan), with no CPU copy.
+- **Without a usable GPU**, or where GPU frame sharing isn't available, the player switches
+  to Chromium's **software rendering** automatically. This covers PCs without a GPU driver,
+  many virtual machines and some Linux drivers. The game looks and plays the same, but uses
+  more CPU and can run slower, especially in heavy WebGL or animation-intensive scenes.
+- **Linux drivers.** GPU frame sharing uses DMA-BUF. Where the driver can't provide it
+  (for example NVIDIA's proprietary driver), the player uses software rendering. The game
+  still runs.
+- **Wayland.** The player runs as an X11 application. On a Wayland desktop it runs through
+  Xwayland, which every major desktop provides by default.
+- **Steam Deck.** Use the native Linux build.
+- **Proton and Wine.** Ship and run the native Linux build on Linux instead of the Windows
+  build under Proton or Wine. Chromium's sandbox and GPU path are built for the native
+  platform.
+
+### Linux sandbox
+
+Chromium's sandbox needs either unprivileged user namespaces or the setuid
+`chrome-sandbox` helper. Most distributions allow user namespaces. Some (Ubuntu 23.10 and
+later, by default) restrict them; there the game stops with "No usable sandbox!" unless
+`chrome-sandbox` is owned by root and setuid. Extracting a zip as a normal user can't set
+that, so run once in the game folder:
+
+```bash
+sudo chown root:root chrome-sandbox && sudo chmod 4755 chrome-sandbox
+```
+
+An installer that puts the game in place as root can do the same.
+
+### macOS first launch
+
+The app is not notarized, so Gatekeeper blocks a downloaded copy the first time. Right-click
+(or Control-click) the app, choose **Open**, then confirm. Alternatively, remove the
+quarantine attribute:
+
+```bash
+xattr -dr com.apple.quarantine "My Game.app"
+```
+
+Move the app to its final place (for example `/Applications`) **before** the first launch: a
+quarantined app started from the download folder can run from a temporary location, which
+would give it a different profile.
+
+## Local AI bridge (MCP), off by default
+
+The development package `roves_shell_windows_mcp.zip` adds a local
+[MCP](https://modelcontextprotocol.io/) bridge to the Windows player. Through it, an AI agent
+or an IDE can read the running game's state and console and interact with it during
+development and playtests, for example to drive an automated playtest. Games built with
+[Pixi'VN](https://pixi-vn.web.app/) can expose its testing bridge (`window.pixiVN`) to the
+agent this way.
+
+You get that package from Packmaster's **AI interaction (MCP, Windows only)** option or
+`enable-mcp: 'true'` in the GitHub Action. Standard and Steam packages never contain the
+bridge. Your game can check whether the bridge is running with
+<DynamicLink href="/docs/roves-api/core">`isMcpEnabled()`</DynamicLink>, for example to
+switch on development-only test hooks.
+
+<Callout type="error" title="Never ship an MCP-enabled package to players">
+  Any program running as the same Windows user can control the game through the bridge.
+  Only use MCP-enabled packages for development and testing.
+</Callout>
+
+### Connecting a client
+
+The MCP server is a small Node.js program (Node.js 20 or later) in the package's `mcp\`
+folder, with its dependencies already installed. Register it as a stdio server in your MCP
+client:
+
+```json
+{
+  "mcpServers": {
+    "roves-game": {
+      "command": "node",
+      "args": ["C:/Games/my-game/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+Then start the game with `play.exe`. The server finds running games on every tool call, so
+you can start the client and the game in either order. If several games are running, add
+`"--pid", "<PID>"` to `args`; the error message lists the PIDs. `mcp\README.md` in the
+package has the full instructions.
+
+| Tool | What it does |
+| --- | --- |
+| `get_state` | Origin, URL, title, load and startup state, whether input is ready, window size, frame and input counters, and the last 50 console lines. It runs no page script. |
+| `evaluate_script` | Runs synchronous JavaScript in the page (up to 16 KiB) and returns a JSON result (up to 64 KiB). Promises are refused. The page's CSP still applies. It can change the game state. |
+| `click` | Left click at a window point, in CSS pixels at zoom 1. |
+| `press_key` | Presses and releases one key: arrows, Enter, Escape, Space, Tab, Backspace, Delete, Home, End, PageUp, PageDown. |
+| `type_text` | Types up to 256 printable characters into the focused element. |
+
+`click`, `press_key` and `type_text` are refused until the startup screen has handed over to
+the game.
+
+### How it is protected
+
+- The game listens only on a local Windows named pipe that rejects remote clients. It never
+  opens a TCP port or a Chromium remote-debugging port.
+- Every connection must first send a random 256-bit token, which the game writes to a file
+  in your own user profile and removes when it closes.
+- Nothing is exposed to the page except the `isMcpEnabled()` flag: the game can't see the
+  token.
+
+Current limits: no screenshot, hover, drag, wheel or modifier-key tool, and one request at a
+time per connection.

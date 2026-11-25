@@ -3,6 +3,15 @@ title: Diagnostics
 description: What tools Roves gives you for figuring out what went wrong, in general.
 ---
 
+<Callout title="Previous Shell only" type="info">
+`roves.log`, `--diagnostic-script` and the incidents below belong to the previous Servo-based
+<DynamicLink href="/docs/shell">Shell</DynamicLink> (releases before v0.9.0). When the
+<DynamicLink href="/docs/player">Roves player</DynamicLink> can't start a game, its startup
+screen turns into a failure screen and a dialog explains the problem. For development, the
+Windows MCP package lets an AI agent or IDE read the game's state and console; see
+<DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">Local AI bridge</DynamicLink>.
+</Callout>
+
 A double-clicked Roves build has no console — Windows builds set `#![windows_subsystem =
 "windows"]` specifically so it never flashes one — so failures don't show up the way a
 terminal app's would. Whatever you're actually debugging (a silent launch, a crash mid-game,

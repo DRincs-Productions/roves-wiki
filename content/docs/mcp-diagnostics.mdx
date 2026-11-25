@@ -3,6 +3,14 @@ title: MCP diagnostics
 description: Inspect a local Roves game and sample frame timings from an MCP client.
 ---
 
+<Callout title="Packaged games: use the Roves player's MCP package" type="info">
+To drive a packaged game from an AI agent or IDE, use the Windows MCP package of the
+<DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">Roves player</DynamicLink>
+(Packmaster's **AI interaction (MCP, Windows only)** option, or `enable-mcp: 'true'` in the
+GitHub Action). This page describes a separate, experimental engine development probe that
+does not apply to the Roves player.
+</Callout>
+
 The Blitz development probe provides an experimental local MCP server. Build
 the probe with the Cargo feature `dev-mcp`. From
 `support/blitz-v8-probe/dev-mcp`, install the server dependencies with

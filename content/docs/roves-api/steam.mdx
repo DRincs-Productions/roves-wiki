@@ -3,15 +3,16 @@ title: steam
 description: Achievements, stats, DLC, overlay, and store — Roves' full Steamworks wrapper.
 ---
 
-A full Steamworks wrapper, talking to its own dedicated `steam:` protocol — Steam gets its
-own protocol rather than being routed through <DynamicLink href="/docs/roves-api/core">
-`core`</DynamicLink>'s generic `roves:` bridge, since it's a large, separate SDK surface,
-not a general "control this app" command.
+A full Steamworks wrapper with its own module, rather than being routed through
+<DynamicLink href="/docs/roves-api/core">`core`</DynamicLink>'s generic bridge, since it's a
+large, separate SDK surface, not a general "control this app" command. In the Roves player it
+uses the player's same-origin host API; in the previous Shell, the `steam:` protocol.
 
-Requires the native binary to be built with `--features steam` (see
+Requires a Steam package of the player (the `_steam` release assets, or the Steam option in
+Packmaster and the GitHub Action; see
 <DynamicLink href="/docs/integrations/steam">Steam integration</DynamicLink>). Every
-function below degrades to a harmless default (`null` / `false` / `0`) when Steam isn't
-compiled in or isn't running — **none of them throw** for that reason, so you don't need a
+function below degrades to a harmless default (`null` / `false` / `0`) in a standard package
+or when Steam isn't running — **none of them throw** for that reason, so you don't need a
 separate non-Steam build or a bunch of defensive `try`/`catch`.
 
 For achievements specifically, prefer

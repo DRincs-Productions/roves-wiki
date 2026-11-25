@@ -3,6 +3,15 @@ title: VS Code Extension
 description: Roves — run your already-built project locally from VS Code, no toolchain needed.
 ---
 
+<Callout title="Runs the previous Shell" type="warn">
+The extension runs the previous Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink>.
+The v0.9.0 release replaced it on desktop with the <DynamicLink href="/docs/player">Roves
+player</DynamicLink>, whose packages have a different layout, so set `"version": "v0.7.15"` in
+your launch configuration instead of relying on `"latest"`. To try your build in the Roves
+player, download a player from the release, replace its `game/` folder with your build and
+start it.
+</Callout>
+
 [**Roves**](https://marketplace.visualstudio.com/items?itemName=DRincs-Productions.roves-run)
 is a VS Code extension that runs a web project you've already built locally with the Roves
 shell, straight from VS Code's own **Run and Debug** UI — no Rust or Python toolchain, and

@@ -6,12 +6,14 @@ description: Package your game as a native Android WebView app or iOS WKWebView 
 ## Early and experimental
 
 Mobile support is newer and less polished than the desktop path — expect rough edges.
-Unlike desktop, mobile games don't run on the Servo engine at all: Android uses the
-system's own **Android WebView**, and iOS uses Apple's own **WKWebView**. Neither container
-loads Servo, so mobile web-platform support tracks whatever browser engine is installed on
-the device, not this engine's own Servo fork.
+Unlike desktop, mobile games don't run in the <DynamicLink href="/docs/player">Roves
+player</DynamicLink>: Android uses the system's own **Android WebView**, and iOS uses Apple's
+own **WKWebView**, so mobile web-platform support tracks whatever browser engine is installed
+on the device. Mobile packages are built with the tooling of the previous-generation
+<DynamicLink href="/docs/shell">Shell</DynamicLink> (the `mach bundle` commands below, from
+engine v0.7.15); the desktop player release doesn't change them.
 
-Nothing Servo-specific — including <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>'s
+Nothing Roves-specific — including <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>'s
 save/Steam/process APIs — is implemented on mobile yet. Use standard web APIs, or your own
 platform bridge, until that changes.
 
@@ -121,8 +123,7 @@ own WebView version.
 ## Using `roves-action` instead of the CLI
 
 <DynamicLink href="/docs/action">`roves-action`</DynamicLink> has `android`/`ios` inputs
-mirroring the CLI above (`advanced-mode: true` required for both, plus a macOS runner for
-`ios`) — see its own docs for the full input list. Its `ios: true` output includes both the
+mirroring the CLI above (a macOS runner is required for `ios`) — see its own docs for the full input list. Its `ios: true` output includes both the
 raw Xcode project (for actually signing and shipping to a device) and an already-built,
 unsigned Simulator `.app` in the same output, so you don't need Xcode installed just to take
 a first look at your game running.

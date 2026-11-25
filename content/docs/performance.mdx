@@ -3,6 +3,14 @@ title: Performance
 description: How Roves performs against Chrome with the libraries games actually use, how we measure it, and what to expect.
 ---
 
+<Callout title="Measured on the previous Shell" type="info">
+The results on this page were measured with the previous Servo-based
+<DynamicLink href="/docs/shell">Shell</DynamicLink> (v0.7.13). Since v0.9.0, desktop games run
+in the <DynamicLink href="/docs/player">Roves player</DynamicLink>, which uses Chromium's
+rendering and JavaScript engine; no comparison for the player has been published yet. The
+Web Audio limitations listed below belong to the previous Shell.
+</Callout>
+
 Roves is built for games: low CPU and memory use, a steady frame rate, and the GPU doing the
 work it is meant for. This page explains how performance is tested, which libraries are in
 the test, and where Roves stands today next to Chrome. Numbers are published as measured,
