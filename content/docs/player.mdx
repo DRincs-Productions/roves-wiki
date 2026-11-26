@@ -263,10 +263,20 @@ instructions.
 | `click` | Left click at a window point, in CSS pixels at zoom 1. |
 | `press_key` | Presses and releases one key: arrows, Enter, Escape, Space, Tab, Backspace, Delete, Home, End, PageUp, PageDown. |
 | `type_text` | Types up to 256 printable characters into the focused element. |
+| `screenshot` | Returns an image of what the window shows, canvas included, scaled to a maximum width (JPEG by default; WebP or PNG on request), optionally of one region only. It also says how image pixels map back to window points for `click`. |
+| `watch` | Optionally sends one click, key or text, then captures a short sequence of frames (up to 20) to show an animation or transition. Frames identical to the previous one are listed but not sent again. |
+| `page_snapshot` | Returns the visible page text and the visible controls (buttons, links, inputs, clickable elements) with their position, ready for `click`. Cheaper than a screenshot for menus and dialogue. |
+| `inspect_element` | Shows one element, by CSS selector or at a window point: its HTML, box, computed styles, the CSS rules that match it and what covers it. |
+| `pixi_scene` | Lists the PixiJS scene (renderer, FPS, nodes with labels, text, textures, visibility and position in the window) when the game exposes it through PixiJS Devtools' `initDevtools()` or `__PIXI_APP__`. Pixi'VN games always do. |
 
 `click`, `press_key` and `type_text` are refused until the game accepts input: on Windows
 once the startup screen has handed over to the game, on macOS and Linux once the page has
-loaded.
+loaded. A screenshot needs at least one drawn frame.
+
+The [`roves-playtest` agent skill](https://github.com/DRincs-Productions/roves/tree/main/skills/playtest)
+teaches an AI agent to play and test a game with these tools while spending few tokens, and
+to debug the PixiJS scene. Install it with
+`npx skills add DRincs-Productions/roves --skill roves-playtest`.
 
 ### How it is protected
 

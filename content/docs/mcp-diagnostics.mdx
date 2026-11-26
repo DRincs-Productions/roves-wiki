@@ -1,56 +1,61 @@
 ---
-title: MCP diagnostics
-description: Inspect a local Roves game and sample frame timings from an MCP client.
+title: AI playtesting and diagnostics
+description: Let an AI agent play, inspect and diagnose a running Roves game through the player's MCP bridge.
 ---
 
-<Callout title="Packaged games: use the Roves player's MCP package" type="info">
-To drive a packaged game from an AI agent or IDE, use the MCP package of the
-<DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">Roves player</DynamicLink>,
-available for Windows, macOS and Linux (Packmaster's **AI interaction (MCP)** option, or
-`enable-mcp: 'true'` in the GitHub Action). This page describes a separate, experimental engine development probe that
-does not apply to the Roves player.
-</Callout>
+An MCP-enabled build of your game lets an AI agent (Claude Code, Codex, an IDE assistant)
+look at the running game, play it and inspect it. Build it with Packmaster's
+**AI interaction (MCP)** option, `enable-mcp: 'true'` in the GitHub Action, or
+`roves bundle --enable-mcp`, then connect the MCP server as described in
+<DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">the player page</DynamicLink>.
+Never ship an MCP-enabled build to players.
 
-The Blitz development probe provides an experimental local MCP server. Build
-the probe with the Cargo feature `dev-mcp`. From
-`support/blitz-v8-probe/dev-mcp`, install the server dependencies with
-`npm ci` using Node 20 or later.
+## What an agent can do
 
-Configure your MCP client to use stdio and replace the paths below with
-absolute paths on your system.
+- **See the game.** `screenshot` returns what the window shows, canvas included. `watch`
+  captures a short sequence of frames right after a click or key, so the agent can see an
+  animation or a transition, not only the final state.
+- **Read it as text.** `page_snapshot` lists visible text and clickable controls with their
+  positions; `pixi_scene` lists the PixiJS scene. Text costs an AI model far fewer tokens
+  than images, so a good agent reads first and looks when it matters.
+- **Play.** `click`, `press_key` and `type_text` use the same input path as a real mouse and
+  keyboard, so the game receives normal trusted events.
+- **Inspect HTML and CSS.** `inspect_element` shows an element's markup, computed styles and
+  the CSS rules that match it, or which element sits under a given point when a click does
+  nothing.
+- **Diagnose.** `get_state` reports loading and startup state, window size, frame counters
+  and the last console lines without running page code; `evaluate_script` runs JavaScript in
+  the page.
 
-```json
-{
-  "command": "node",
-  "args": [
-    "C:/roves/support/blitz-v8-probe/dev-mcp/server.mjs",
-    "C:/roves/roves-blitz-v8-probe.exe",
-    "C:/game/dist"
-  ]
-}
+## PixiJS scenes
+
+The PixiJS Devtools browser extension cannot run inside the Roves player, but `pixi_scene`
+reads the same data it reads. Your game exposes its scene when it calls `initDevtools({ app })`
+from `@pixi/devtools` (Pixi'VN games already do), or sets `globalThis.__PIXI_APP__ = app`.
+
+## Pixi'VN games
+
+Pixi'VN's testing bridge (`Game.testing`) lets an agent read the dialogue and choices and
+advance the story directly. It is on during `vite dev`; to have it in an MCP build too,
+enable it when `isMcpEnabled()` from `@drincs/roves-api/core` returns `true`:
+
+```ts
+import { Game } from "@drincs/pixi-vn";
+import { isMcpEnabled } from "@drincs/roves-api/core";
+
+if (import.meta.env.DEV || isMcpEnabled()) Game.testing.enable();
 ```
 
-The first tool call opens the game in a diagnostic window with temporary
-saves. Closing the MCP connection closes the window and removes those saves.
-This procedure applies to the development probe. Packaged-game support and
-attachment to an already running game are planned.
+## Agent skills
 
-## Inspect the game
+Two agent skills teach an AI agent these workflows:
 
-- `evaluate_script` runs synchronous JavaScript in the game page. Return a
-  JSON value to inspect the page or confirm that an action changed its state.
-- `pixi_status` reports known PixiJS globals and describes a registered
-  scene and renderer. For a bundle that keeps the application private,
-  expose the application as `globalThis.__PIXI_APP__` in its diagnostic build.
-- `performance_sample` reports the last five seconds of available frame
-  timings. Compare counts and percentiles for the same gameplay action.
-  `step_phases` splits the time of each game tick into consecutive parts:
-  background tasks, the MCP request, animation-frame callbacks, promise
-  callbacks, timers and other event-loop work, and the remainder. It shows
-  which part grows during a slow tick, not which script is responsible.
-  Session presentation counters describe submissions to the surface.
-  Use PresentMon to measure which frames reach the display on Windows.
+- [`roves-playtest`](https://github.com/DRincs-Productions/roves/tree/main/skills/playtest):
+  playing and testing with few tokens, HTML/CSS inspection, PixiJS scene debugging.
+- [`roves-diagnostics`](https://github.com/DRincs-Productions/roves/tree/main/skills/diagnostics):
+  blank or stuck windows, console errors, input problems and frame-timing measurements.
 
-The source repository includes a [Roves agent skill](https://github.com/DRincs-Productions/roves/tree/main/skills/diagnostics)
-with a workflow for reproducing and measuring stutter (`roves-diagnostics`; install it with
-`npx skills add DRincs-Productions/roves --skill roves-diagnostics`).
+```bash
+npx skills add DRincs-Productions/roves --skill roves-playtest
+npx skills add DRincs-Productions/roves --skill roves-diagnostics
+```
