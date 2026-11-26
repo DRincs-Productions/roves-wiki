@@ -35,8 +35,10 @@ Every engine release from v0.9.0 on publishes the player on the
 | `roves_shell_windows_mcp.zip`, `roves_shell_macos_mcp.zip`, `roves_shell_linux_mcp.zip` | **Development only.** The standard player with the [local MCP bridge](#local-ai-bridge-mcp-off-by-default) turned on, so AI agents can drive the game. Never ship them to players. There is no Steam + MCP package. |
 | `SHA256SUMS.txt` | Checksums of every asset above. |
 
-Each zip is a complete, runnable player with a small sample game in its `game/` folder. To
-ship your own game, replace `game/` with your build. You don't need to do that by hand:
+Each zip is the player shell only, without a game. To run your game, put its web build
+(`index.html` at its root) in a `game/` folder next to the executable (`Contents/Resources/game`
+inside the macOS `.app`). Before every release, each platform's player is tested with a sample
+game. You don't need to do that by hand:
 <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> and the
 <DynamicLink href="/docs/action">GitHub Action</DynamicLink> download the right asset, put
 your build in `game/`, apply your project icon and zip the result.

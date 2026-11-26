@@ -10,7 +10,7 @@ the releases for you.
 
 It never compiles anything: it downloads the prebuilt
 <DynamicLink href="/docs/player">Roves player</DynamicLink> release assets for the engine
-version it targets, replaces the player's sample game with your build, applies your project
+version it targets, adds your build as the player's game, applies your project
 icon and zips the result.
 
 <Accordions>
@@ -156,8 +156,8 @@ device/simulator** — verify a build yourself before relying on it for a real r
 
 ## 3. Generate
 
-Downloads the player package (cached per version and asset after the first run), replaces
-its sample game with your build, applies your icon and shows real, per-step progress. Opens
+Downloads the player package (cached per version and asset after the first run), adds
+your build as its game, applies your icon and shows real, per-step progress. Opens
 the folder the release was written to when done: a `release/` folder next to wherever
 Packmaster itself is running from, containing one `<your-game-name>_<platform>.zip` per
 platform (a `<name>/` folder inside on Windows and Linux, the `<name>.app` itself on macOS).
