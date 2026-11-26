@@ -60,7 +60,8 @@ if (import.meta.env.DEV || isMcpEnabled()) {
 entry script. `true` only in the top-level game document of a Roves player whose
 <DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">local MCP
 bridge</DynamicLink> is running, which means an MCP client (an AI agent, an IDE) can inspect
-and drive the game. `false` in a regular browser, in standard and Steam packages, in older
+and drive the game (the MCP development packages on Windows, macOS and Linux). `false` in a
+regular browser, in standard and Steam packages, in older
 Shells, when the bridge failed to start, and in child frames.
 
 Use it to switch on development-only test hooks for agents, such as a playtesting bridge

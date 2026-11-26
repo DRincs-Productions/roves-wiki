@@ -62,12 +62,13 @@ alone can't tell the two apart).
   player package instead of the standard one and writes a `steam_appid.txt` next to the
   game's executable (inside `Contents/MacOS/` on macOS) for testing outside the Steam
   client. See <DynamicLink href="/docs/integrations/steam">Steam integration</DynamicLink>.
-- **Advanced → AI interaction (MCP, Windows only)**: off by default. When on, the Windows
-  package is built from the MCP-enabled development player and named
-  `<name>_windows_mcp.zip`, so an AI agent or IDE connected over MCP can read the running
+- **Advanced → AI interaction (MCP)**: off by default. When on, every desktop package
+  (Windows, macOS and Linux) is built from the MCP-enabled development player and named
+  `<name>_<platform>_mcp.zip`, so an AI agent or IDE connected over MCP can read the running
   game's state and console, run JavaScript in the page, click, press keys and type (needs
-  Node.js 20+, see `mcp\README.md` in the package). macOS and Linux packages never change.
-  It can't be combined with Steam. **Never ship that package to players.** See
+  Node.js 20+, see `mcp/README.md` in the package; on macOS it is inside the app, in
+  `Contents/Resources/mcp`). It can't be combined with Steam. **Never ship these packages to
+  players.** See
   <DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">the player's MCP
   section</DynamicLink>.
 

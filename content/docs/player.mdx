@@ -32,7 +32,7 @@ Every engine release from v0.9.0 on publishes the player on the
 | --- | --- |
 | `roves_shell_windows.zip`, `roves_shell_macos.zip`, `roves_shell_linux.zip` | The standard player for each platform. |
 | `roves_shell_windows_steam.zip`, `roves_shell_macos_steam.zip`, `roves_shell_linux_steam.zip` | The same player with Steamworks enabled (see <DynamicLink href="/docs/integrations/steam">Steam integration</DynamicLink>). |
-| `roves_shell_windows_mcp.zip` | **Development only.** The Windows player with the [local MCP bridge](#local-ai-bridge-mcp-off-by-default) turned on, so AI agents can drive the game. Never ship it to players. |
+| `roves_shell_windows_mcp.zip`, `roves_shell_macos_mcp.zip`, `roves_shell_linux_mcp.zip` | **Development only.** The standard player with the [local MCP bridge](#local-ai-bridge-mcp-off-by-default) turned on, so AI agents can drive the game. Never ship them to players. There is no Steam + MCP package. |
 | `SHA256SUMS.txt` | Checksums of every asset above. |
 
 Each zip is a complete, runnable player with a small sample game in its `game/` folder. To
@@ -205,29 +205,38 @@ would give it a different profile.
 
 ## Local AI bridge (MCP), off by default
 
-The development package `roves_shell_windows_mcp.zip` adds a local
-[MCP](https://modelcontextprotocol.io/) bridge to the Windows player. Through it, an AI agent
-or an IDE can read the running game's state and console and interact with it during
-development and playtests, for example to drive an automated playtest. Games built with
+The development packages `roves_shell_windows_mcp.zip`, `roves_shell_macos_mcp.zip` and
+`roves_shell_linux_mcp.zip` add a local [MCP](https://modelcontextprotocol.io/) bridge to the
+player on Windows, macOS and Linux. Through it, an AI agent or an IDE can read the running
+game's state and console and interact with it during development and playtests, for example
+to drive an automated playtest. Games built with
 [Pixi'VN](https://pixi-vn.web.app/) can expose its testing bridge (`window.pixiVN`) to the
 agent this way.
 
-You get that package from Packmaster's **AI interaction (MCP, Windows only)** option or
+You get these packages from Packmaster's **AI interaction (MCP)** option or
 `enable-mcp: 'true'` in the GitHub Action. Standard and Steam packages never contain the
 bridge. Your game can check whether the bridge is running with
 <DynamicLink href="/docs/roves-api/core">`isMcpEnabled()`</DynamicLink>, for example to
 switch on development-only test hooks.
 
 <Callout type="error" title="Never ship an MCP-enabled package to players">
-  Any program running as the same Windows user can control the game through the bridge.
+  Any program running as your user account can control the game through the bridge.
   Only use MCP-enabled packages for development and testing.
 </Callout>
 
 ### Connecting a client
 
-The MCP server is a small Node.js program (Node.js 20 or later) in the package's `mcp\`
-folder, with its dependencies already installed. Register it as a stdio server in your MCP
-client:
+The MCP server is a small Node.js program (Node.js 20 or later) in the package's `mcp`
+folder, with its dependencies already installed. The folder sits next to your game's `game`
+folder:
+
+| Platform | `mcp` folder | Start the game with |
+| --- | --- | --- |
+| Windows | next to `play.exe` | `play.exe` |
+| macOS | `<name>.app/Contents/Resources/mcp/` | the `.app` |
+| Linux | next to the game's executable | the executable |
+
+Register `mcp/server.mjs` as a stdio server in your MCP client:
 
 ```json
 {
@@ -240,10 +249,10 @@ client:
 }
 ```
 
-Then start the game with `play.exe`. The server finds running games on every tool call, so
-you can start the client and the game in either order. If several games are running, add
-`"--pid", "<PID>"` to `args`; the error message lists the PIDs. `mcp\README.md` in the
-package has the full instructions.
+Then start the game. The server finds running games on every tool call, so you can start the
+client and the game in either order. If several games are running, add `"--pid", "<PID>"` to
+`args`; the error message lists the PIDs. `mcp/README.md` in the package has the full
+instructions.
 
 | Tool | What it does |
 | --- | --- |
@@ -253,15 +262,29 @@ package has the full instructions.
 | `press_key` | Presses and releases one key: arrows, Enter, Escape, Space, Tab, Backspace, Delete, Home, End, PageUp, PageDown. |
 | `type_text` | Types up to 256 printable characters into the focused element. |
 
-`click`, `press_key` and `type_text` are refused until the startup screen has handed over to
-the game.
+`click`, `press_key` and `type_text` are refused until the game accepts input: on Windows
+once the startup screen has handed over to the game, on macOS and Linux once the page has
+loaded.
 
 ### How it is protected
 
-- The game listens only on a local Windows named pipe that rejects remote clients. It never
-  opens a TCP port or a Chromium remote-debugging port.
-- Every connection must first send a random 256-bit token, which the game writes to a file
-  in your own user profile and removes when it closes.
+- The game never opens a TCP port or a Chromium remote-debugging port. It listens only on
+  one local endpoint per running game: a named pipe that rejects remote clients on Windows,
+  a unix socket on macOS and Linux.
+- Every connection must first send a random 256-bit token. The game writes it, with the
+  endpoint, to a session file in a per-user folder and removes both when it closes:
+
+  | Platform | Session folder |
+  | --- | --- |
+  | Windows | `%LOCALAPPDATA%\Roves\mcp` |
+  | macOS | `~/Library/Application Support/Roves/mcp` |
+  | Linux | `$XDG_RUNTIME_DIR/roves/mcp`, else `~/.local/state/roves/mcp` |
+
+- On macOS and Linux the session folder must belong to you and is private (mode 0700), the
+  socket and session file are readable only by you (0600), and the game also closes any
+  connection from another user.
+- On every platform, any program running as your user account can read the session file
+  and control the game, just as it could already control the game process itself.
 - Nothing is exposed to the page except the `isMcpEnabled()` flag: the game can't see the
   token.
 

@@ -102,7 +102,7 @@ jobs:
         run: gh release upload "${{ github.ref_name }}" "${{ steps.roves.outputs.archive-path }}"
 ```
 
-**A Windows playtest build an AI agent can drive** (never ship it to players, see
+**A playtest build an AI agent can drive** (any desktop runner; never ship it to players, see
 [Local MCP bridge](#local-mcp-bridge-enable-mcp)):
 
 ```yml
@@ -110,7 +110,7 @@ jobs:
   with:
     content-dir: dist
     enable-mcp: 'true'
-    artifact-name: my-game_windows_mcp
+    artifact-name: my-game_${{ runner.os }}_mcp
 ```
 
 **An Android APK** (any Linux runner, nothing compiled):
@@ -131,7 +131,7 @@ jobs:
 | `icon-png` | see [Project icon](#project-icon) | Square PNG project icon (16–2048 px, at most 8 MiB): window icon, macOS app icon, and the source of `play.exe`'s icon when `icon-ico` is unset. Android: launcher icon. Not supported with `ios`. |
 | `icon-ico` | see [Project icon](#project-icon) | Project `.ico`. Windows: `play.exe`'s icon. macOS/Linux: window icon source when there is no PNG. Not supported with `android` or `ios`. |
 | `steam` | `'false'` | Package the Steam variant (Steamworks redistributable next to the executable). |
-| `enable-mcp` | `'false'` | Windows only: package the MCP-enabled development player. Never ship it to players. Can't be combined with `steam`. |
+| `enable-mcp` | `'false'` | Desktop only (Windows, macOS, Linux): package the MCP-enabled development player. Never ship it to players. Can't be combined with `steam`. |
 | `artifact-name` | `roves-game` | Base name for the zip and the folder inside it: `my-game` gives `my-game.zip` containing `my-game/`. |
 | `output` | `roves-bundle-output` | Where the package is assembled, relative to your repo root (replaced if it exists). Usually left unset: use the `bundle-dir`/`archive-path` outputs. |
 
@@ -198,12 +198,15 @@ running is never fatal: the game plays as in the standard package. See
 
 ### Local MCP bridge (`enable-mcp`)
 
-Windows only. With `'true'` the action packages the MCP-enabled development player: an AI
-agent or IDE connected through MCP can read the running game's state and console, run
-JavaScript in the page, click, press keys and type, which is useful for automated
-playtests. Any program running as the same Windows user can control the game through it:
-**development only, never ship that package to players**. With `'false'` the output never
-contains MCP files. `enable-mcp` with `steam`, or on macOS/Linux, fails the run. See
+Desktop only: Windows, macOS and Linux runners. With `'true'` the action packages the
+MCP-enabled development player for the runner's platform: an AI agent or IDE connected
+through MCP can read the running game's state and console, run JavaScript in the page,
+click, press keys and type, which is useful for automated playtests. The package's `mcp`
+folder sits next to `play.exe` on Windows, in `<name>.app/Contents/Resources/` on macOS and
+next to the executable on Linux. Any program running as your user account can control the
+game through it: **development only, never ship that package to players**. With `'false'`
+the output never contains MCP files. `enable-mcp` with `steam` (or with `android`/`ios`)
+fails the run. See
 <DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">the player's MCP
 section</DynamicLink> for connecting a client.
 
