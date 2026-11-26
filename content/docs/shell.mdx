@@ -294,7 +294,7 @@ browser memory have not been measured. Realm and module record ownership remain 
 The WebIDL V8 pilot is a generator-only evaluation utility; it is not part of the production DOM
 bindings or shell runtime.
 Engine contributors can follow the migration status in
-[`docs/V8_MIGRATION.md`](https://github.com/DRincs-Productions/roves/blob/main/docs/V8_MIGRATION.md).
+[`docs/V8_MIGRATION.md`](https://github.com/DRincs-Productions/roves/blob/b41261401b3898086a070d956c0440efa6cfeb24/docs/V8_MIGRATION.md).
 The current browser smoke also checks whether `new Function` accepts an all-`TrustedScript`
 argument list; the four-constructor matrix now passes on Linux normal/JIT-less, including
 mixed and forged arguments. Broader WPT coverage remains tracked in the migration plan.
@@ -360,7 +360,7 @@ for the page's lifetime, so it brings no memory saving yet and has not been meas
 Engine contributors should read
 the shared [AGENTS.md instructions](https://github.com/DRincs-Productions/roves/blob/main/AGENTS.md).
 An `import.meta.resolve` function kept after its module has loaded now holds that module's own data, so it keeps resolving relative to the module's URL, not the page's, even after a garbage collection. The browser check for this is still pending, and modules are still kept for the page's lifetime, so there is no memory saving yet. The
-[agent workflow audit](https://github.com/DRincs-Productions/roves/blob/main/docs/AGENT_WORKFLOW.md)
+[agent workflow audit](https://github.com/DRincs-Productions/roves/blob/92a9be4a4e8a5f158006289150b6f27a68d745e0/docs/AGENT_WORKFLOW.md)
 records the consumption findings and the bounded delegation policy for the resumed migration loop.
 This workflow change does not alter the engine or establish a performance improvement. Inside the engine, a JavaScript module that nothing references any more (no page, function, namespace or pending `import()`) can now be freed together with its data, and so can a JSON module once it has run, if it was never linked, or if it was linked but the modules that could still run it are no longer referenced (it no longer stays until shutdown). Because the page still keeps the modules it loaded, this does not reduce memory use yet. Likewise, built-in methods and accessors are now freed together with the objects that own them instead of staying for the whole session; since a page keeps its own built-in objects, this does not reduce memory use yet either. The data of a JSON module is kept by the module itself instead of a separate permanent reference; because the page still keeps the modules it loaded, this does not reduce memory use yet either. Objects whose prototype cannot be changed no longer keep that prototype alive permanently: it now lives exactly as long as the object; because a page keeps its own objects, this does not reduce memory use yet either. Property names the engine records while listing or describing an object's properties are now freed once nothing uses them, instead of staying until the page closes; names the engine explicitly marks as permanent still stay. No memory saving has been measured for this either.
 
@@ -971,7 +971,7 @@ fetch/parse/link/dynamic-import contracts remain separate. The new server-probe 
 yet run in CI, and real-scene impact of synchronous work remains unmeasured. No latency
 threshold or performance benefit is proved.
 
-Current implementation status: [migration handoff](https://github.com/DRincs-Productions/roves/blob/main/docs/V8_MIGRATION.md).
+Current implementation status: [migration handoff](https://github.com/DRincs-Productions/roves/blob/b41261401b3898086a070d956c0440efa6cfeb24/docs/V8_MIGRATION.md).
 
 ### Current single-document Deno integration status
 
