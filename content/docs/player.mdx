@@ -41,7 +41,9 @@ inside the macOS `.app`). Before every release, each platform's player is tested
 game. You don't need to do that by hand:
 <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> and the
 <DynamicLink href="/docs/action">GitHub Action</DynamicLink> download the right asset, put
-your build in `game/`, apply your project icon and zip the result.
+your build in `game/` (packed into a few archives from v0.9.1, see
+<DynamicLink href="/docs/integrations/content-packing">Content packing</DynamicLink>), apply
+your project icon and zip the result.
 
 ## What the player does
 
@@ -69,7 +71,9 @@ the startup screen turns into a failure screen and a dialog explains the problem
 
 ### Your game
 
-The player opens `game/index.html`, served from a local address only the player uses
+The player opens `game/index.html` (or, for a packed game, the `index.html` inside
+`game/code.pack`: see <DynamicLink href="/docs/integrations/content-packing">Content
+packing</DynamicLink>), served from a local address only the player uses
 (`http://127.0.0.1:<port>`). Any static web build works: the `dist/` folder of a Vite
 project, or the output of any other bundler. No framework is required. Standard resource
 hints such as `<link rel="modulepreload">` and `<link rel="preload">` (including WebAssembly
@@ -97,7 +101,7 @@ my-game\
   play.dll            the player
   libcef.dll, *.pak, locales\, ...   Chromium runtime
   icon.png            your window icon, when your game has one
-  game\               your web build
+  game\               your game: a few archives and roves-content.json (or loose files)
   PROVENANCE.txt      versions and licenses
   provenance\licenses\   license texts, including Chromium's third-party notices
   SHA256SUMS.txt
@@ -123,7 +127,7 @@ my-game/
   libcef.so, *.pak, locales/, ...   Chromium runtime
   chrome-sandbox      Chromium's sandbox helper
   icon.png            your window icon, when your game has one
-  game/               your web build
+  game/               your game: a few archives and roves-content.json (or loose files)
   licenses/           license texts, including Chromium's third-party notices
 ```
 

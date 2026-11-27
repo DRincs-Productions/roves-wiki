@@ -71,10 +71,15 @@ alone can't tell the two apart).
   players.** See
   <DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">the player's MCP
   section</DynamicLink>.
+- **Advanced → Game content**: how your game is stored in the desktop packages. *Archives*
+  (the default) packs it into a few archives the player reads straight from memory, faster
+  than loose files; *Loose files* copies your build as it is. *Compression* (0 by default,
+  the fastest in game, up to 9 for the smallest download) and *Largest archive* (300 MB by
+  default) apply to archives. See
+  <DynamicLink href="/docs/integrations/content-packing">Content packing</DynamicLink>.
 
-The settings from earlier Packmaster versions for content compression and for choosing a
-local CEF player folder are gone: the player serves your game's files directly from its
-`game/` folder, and the player is always downloaded from the release Packmaster targets.
+The setting from earlier Packmaster versions for choosing a local CEF player folder is gone:
+the player is always downloaded from the release Packmaster targets.
 
 <Accordions>
 

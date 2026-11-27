@@ -1,74 +1,81 @@
 ---
 title: Content packing
-description: How --content-compress=auto packs your game and extracts it back at launch.
+description: How your game is packed into a few archives the player reads straight from memory.
 ---
 
-<Callout title="Previous Shell only" type="info">
-Content packing applies to the previous Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink>
-(releases before v0.9.0). The <DynamicLink href="/docs/player">Roves player</DynamicLink>
-doesn't pack or extract anything: your build sits as-is in the package's `game/` folder and
-the player serves it directly.
+From player **v0.9.1**, <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink>, the
+<DynamicLink href="/docs/action">GitHub Action</DynamicLink> and `roves bundle` don't copy your
+build into `game/` as thousands of loose files. They pack it into a few archives that the
+player opens once at launch and reads straight from memory. You don't change anything in your
+game: the page sees exactly the same files, at the same URLs.
+
+## What goes where
+
+```text
+game/
+  roves-content.json      describes the archives below
+  code.pack               every code file: index.html, JS chunks, CSS, JSON, WebAssembly
+  data-root.pack          the other files at the root of your build (icons, ...)
+  data-assets.pack        the other files of the assets/ folder (images, sounds, ...)
+  data-sounds.pack        ... one archive per top-level folder
+  data-sounds-2.pack      a folder bigger than the size limit is split
+```
+
+- **Code** goes into one archive, because the page needs all of it to start.
+- **Assets** are grouped by their top-level folder, in path order, so the files of one folder
+  sit next to each other. Each archive is at most **300 MB** by default.
+
+## Why it is faster
+
+- **No extraction, no copy.** The player maps the archives into memory and hands your files to
+  the page directly from there. Nothing is unpacked to disk, so the game takes no extra disk
+  space and the first launch is as fast as the next ones.
+- **Fewer files.** A handful of archives open faster than thousands of small files, and
+  antivirus scanners have far less to check.
+- **Read-ahead.** When the game asks for a file, the player loads the next files of the same
+  folder in the background, so the next sprite, sound or background is usually ready before
+  it is needed. After the game starts, the player keeps loading the archives in the
+  background.
+
+On a development PC, reading a file that was never read before took about 5 µs from an
+archive against 65-90 µs as a loose file; reading it again took under 1 µs.
+
+## Compression (optional)
+
+Archives are **not compressed by default**, which is the fastest option in game. A
+compression level from 1 to 9 makes the download and the installed game smaller:
+
+- the code archive is decompressed once at launch, behind the Roves startup screen, and kept
+  in memory;
+- every other file is decompressed the first time the game reads it and kept in a memory
+  cache (up to 256 MB), so later reads are as fast as without compression;
+- images, audio, video, fonts and archives are always stored as they are: they are already
+  compressed, so compressing them again would only cost time.
+
+Use compression when download size matters more than the first read of each file. A
+visual novel's text-heavy assets compress well; a game made mostly of images and audio gains
+little.
+
+## Settings
+
+| | Packmaster | GitHub Action | `roves bundle` |
+| --- | --- | --- | --- |
+| Archives or loose files | Advanced → Game content → Layout | `content-layout` | `--content-layout archive\|files` |
+| Compression, 0-9 (default 0) | Advanced → Game content → Compression | `compression-level` | `--compression-level` |
+| Largest archive (default 300 MB) | Advanced → Game content → Largest archive | `max-archive-size` | `--max-archive-size` (e.g. `300MB`, `1GiB`) |
+
+**Loose files** (`files`) copy your build as it is, as before v0.9.1. Use them if you want
+players to browse or edit the game's files, or if your build contains symbolic links. With a
+player older than v0.9.1 the tools use loose files automatically.
+
+## Errors
+
+If an archive is missing or damaged, or `roves-content.json` was written for a newer player,
+the game doesn't start and the error names the file. Re-download or rebuild the package; the
+player never falls back to some other copy of your game.
+
+<Callout title="Previous Shell" type="info">
+The Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink> (releases before v0.9.0)
+had its own packing, with tar+zstd archives extracted to a cache folder at launch. The current
+player doesn't extract anything, so there is no content cache to clear.
 </Callout>
-
-By default, `mach bundle` doesn't ship your game's web content as loose, individually
-browsable files. It packs your content directory into a handful of tar+zstd archives via
-`roves-content-packer` (built once, on the machine running `mach bundle` — never shipped in
-the final bundle), then the engine binary extracts them back to plain files **in-process**,
-at launch time, using that same crate linked in as a library. See
-<DynamicLink href="/docs/shell#content-packing">the Shell page's own "Content packing"
-table</DynamicLink> for the exact flags (`mach bundle`) that tune or disable any of this
-(`roves-action@v0` had matching inputs).
-
-## Boot set vs. lazy extraction
-
-Packed files fall into two groups:
-
-- **Boot set** — the HTML entry file plus whatever it directly references (script/link/img
-  `src`/`href`), or anything matched by `--content-boot-include`. Extracted **eagerly**, in
-  full, before the engine opens anything — the boot splash stays up for this, and then for
-  your page's own initial load on top of it.
-- **Everything else** — stays compressed until something actually requests a file inside
-  it (the engine's own `file:` protocol handler triggers extraction on demand, one archive
-  at a time, the first time a request needs it).
-
-A glob-based exclude opts specific files out of packing entirely — they stay loose,
-uncompressed, next to the packs. Use this for anything that shouldn't sit inside a
-read-only archive, like a save-data or user-config subfolder — see the flags table linked
-above for its exact name.
-
-## Where the packed archives themselves land
-
-`mach bundle` places the packs flat, next to the engine binary itself.
-<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> instead puts them (or the
-loose files, when compression is off) into their own `content` subfolder — keeping the
-bundle root down to just the engine's own files (the binary, DLLs/dylibs,
-`launch.json`/diagnostic script) rather than mixing dozens of pack files in alongside
-them. Neither location is something your game's own code ever needs to know or care
-about — the engine finds them itself either way.
-
-## Where extracted content lives
-
-Extraction targets the OS's real, disk-backed cache directory — never a RAM-backed `tmpfs`
-like `/tmp` often is on Linux, which matters once a project's assets reach the multi-GB
-range:
-
-- Windows: `%LOCALAPPDATA%\<game name>\cache\<hash>\`
-- macOS: `~/Library/Caches/<game name>/cache/<hash>/`
-- Linux: `~/.cache/<game name>/cache/<hash>/` (or `$XDG_CACHE_HOME` if set)
-
-`<game name>` comes from the manifest's `name` field (itself resolved from your game's
-`manifest.json`/`package.json` at bundle time) — sanitized to a filesystem-safe segment,
-falling back to `roves` if absent. `<hash>` is a short hash of the resolved `--content-dir`
-path, so repeat launches of the *same* install reuse the same destination, while different
-installs that happen to share a display name never collide.
-
-A hash marker records which manifest a destination was last built for — a mismatch (a
-newer build with different packed content) wipes and rebuilds the destination from
-scratch on next launch, rather than serving stale files.
-
-## Clearing it
-
-Your game's own code can wipe this cache (not save data) via
-<DynamicLink href="/docs/roves-api/cache">`@drincs/roves-api/cache`</DynamicLink>'s
-`clearContentCache()` — it also closes the game, since that cache is the live document root
-while running. The next launch re-extracts fresh from the shipped bundle.

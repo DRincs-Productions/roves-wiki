@@ -132,6 +132,9 @@ jobs:
 | `icon-ico` | see [Project icon](#project-icon) | Project `.ico`. Windows: `play.exe`'s icon. macOS/Linux: window icon source when there is no PNG. Not supported with `android` or `ios`. |
 | `steam` | `'false'` | Package the Steam variant (Steamworks redistributable next to the executable). |
 | `enable-mcp` | `'false'` | Desktop only (Windows, macOS, Linux): package the MCP-enabled development player. Never ship it to players. Can't be combined with `steam`. |
+| `content-layout` | `''` (archives) | Desktop only: `archive` packs the game into a few archives the player reads from memory, `files` copies loose files. Empty: the default, archives. See [Content packing](/docs/integrations/content-packing). |
+| `compression-level` | `'0'` | Desktop only: archive compression, `0` (none, fastest in game) to `9` (smallest download). |
+| `max-archive-size` | `'300MB'` | Desktop only: largest asset archive, e.g. `300MB` or `1GiB`; bigger folders are split. |
 | `artifact-name` | `roves-game` | Base name for the zip and the folder inside it: `my-game` gives `my-game.zip` containing `my-game/`. |
 | `output` | `roves-bundle-output` | Where the package is assembled, relative to your repo root (replaced if it exists). Usually left unset: use the `bundle-dir`/`archive-path` outputs. |
 
@@ -146,6 +149,7 @@ action's [README](https://github.com/DRincs-Productions/roves-action#usage).
 | `bundle-dir` | Absolute path to the unzipped package folder (named `artifact-name`). |
 | `archive-path` | Absolute path to `<artifact-name>.zip`. |
 | `mcp-enabled` | `'true'` when the package contains the local MCP bridge, else `'false'`. |
+| `content-layout` | Desktop: `archive` (game packed into archives) or `files` (loose files). |
 | `icon-source` | Desktop: where the icons came from, e.g. `window project (game icon.png 512x512); executable project (ICO generated from game icon.png)`. |
 
 ## Desktop packages
