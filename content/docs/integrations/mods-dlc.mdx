@@ -1,0 +1,227 @@
+---
+title: Mods and DLC
+description: Let players add official DLC and community mods to your game, and build them with the Roves tools.
+---
+
+<Callout title="Coming soon" type="info">
+This page describes a planned feature. It isn't in a released player yet, and names and
+options can still change before it ships.
+</Callout>
+
+Roves can load extra content next to your game: **DLC** that you publish yourself, and
+**mods** made by your players. Each one has an id, a name, a description, a cover image and
+its own version, and says which versions of your game it works with. Your game lists them
+through <DynamicLink href="/docs/roves-api">roves-api</DynamicLink> and lets the player turn
+them on and off.
+
+## DLC and mods
+
+|                         | DLC                                    | Mod                                      |
+| ----------------------- | -------------------------------------- | ---------------------------------------- |
+| Made by                 | you                                    | anyone                                   |
+| Where it lives          | `dlc/` next to the game                | `mods/` next to the game, or the player's profile folder |
+| Shipped in your package | yes, with `roves bundle --dlc`         | no, the player adds it                   |
+| Signed with your game's key | required                           | no                                       |
+| Steam ownership check   | optional (`steamAppId`)                | no                                       |
+| Turned off by `--mods=false` | no                                | yes                                      |
+
+**Only you can make DLC for your game.** Every DLC must be signed with your game's private
+key, which stays with your game's source code and never ships. The player checks the signature
+with the public key inside your package and refuses a DLC that isn't signed with it, or whose
+files were changed, removed or added after signing. Anyone else can only make mods.
+
+The player's profile folder is the usual place for mods, because the game's own folder is
+often read-only (Program Files, a Steam library).
+
+## What a mod can do
+
+A mod can do one or both of these:
+
+- **Replace or add files.** Put them in an `overrides/` folder, at the same paths they have in
+  your game. When the game asks for a file, the player looks in the enabled mods first, in
+  their load order, and then in your game. A mod that ships
+  `overrides/assets/backgrounds/park.png` replaces your park background; a new path adds a
+  file. Images, sounds, translations, story files and JSON data can be changed this way
+  without any code, and without your game doing anything special.
+- **Run code.** A mod's `main` is a JavaScript module. Your game decides when mods run and what
+  they can reach: it calls `mods.loadAll(api)`, and every enabled mod receives the `api` object
+  you pass. Expose only what you want modders to use, for example "add a story label", "add a
+  character" or "add a minigame".
+
+```ts
+import { mods } from "@drincs/roves-api";
+
+// At startup, after your own content is registered:
+await mods.loadAll({
+  addLabel: (label) => { /* ... */ },
+  addCharacter: (character) => { /* ... */ },
+});
+```
+
+```ts
+// The mod's main module
+import { defineMod } from "@drincs/roves-api";
+
+export default defineMod({
+  activate(api) {
+    api.addLabel(myNewEnding);
+  },
+});
+```
+
+Mod code runs with the same rights as your game's own code, like mods in most engines. The
+player shows a warning the first time a mod with code is enabled.
+
+## package.json
+
+A mod or DLC is described by an ordinary `package.json`, the same file you already use for
+any JavaScript project. Roves reads the standard fields, plus a small `roves` section:
+
+```json
+{
+  "name": "@author/new-ending",
+  "displayName": "New ending",
+  "description": "An extra ending after chapter 5.",
+  "version": "1.2.0",
+  "author": "Author",
+  "type": "module",
+  "main": "dist/index.js",
+  "files": ["dist", "overrides", "cover.png"],
+  "peerDependencies": {
+    "@drincs/pixi-vn": "^1.3.0"
+  },
+  "dependencies": {
+    "lodash-es": "^4.17.21"
+  },
+  "roves": {
+    "kind": "mod",
+    "game": { "name": "mygame", "version": "^1.4.0" },
+    "mods": { "@other/characters": "^2.0.0" }
+  }
+}
+```
+
+| Field | Meaning |
+| ----- | ------- |
+| `name` | The mod's id: unique and stable. A scoped name (`@author/...`) avoids clashes. |
+| `displayName` | The name shown to players; `name` when missing. |
+| `description`, `author` | Shown to players. |
+| `version` | The mod's own version, in [semver](https://semver.org/) form. |
+| `main` | The JavaScript module to run. Optional: a mod without it only replaces or adds files. |
+| `files` | What goes into the packed mod, as for `npm pack`. |
+| `peerDependencies` | Libraries the mod reuses from the game (see [Libraries](#libraries)). |
+| `dependencies` | Libraries the mod brings, built into its own code. |
+| `roves.kind` | `"mod"` (the default) or `"dlc"`. |
+| `roves.game` | The game the mod is for: the `name` of the game's own `package.json` and a version range. |
+| `roves.mods` | Other mods this one needs, with version ranges. |
+| `roves.steamAppId` | DLC only: shown only when Steam reports that the player owns it. |
+
+All versions in `peerDependencies`, `dependencies`, `roves.game` and `roves.mods` are
+**npm-style ranges**: `^1.4.0` (any 1.x from 1.4.0), `~1.4.0` (1.4.x), `>=1.4.0 <3`, `1.x`.
+
+A mod whose game range, required mods or shared libraries don't match is listed as
+**incompatible**, with the reason, and is never loaded.
+
+### Cover image
+
+There is no field for the image: put a file named **`cover`** at the root of the mod
+(`cover.png`, `cover.jpg` or `cover.webp`) and it becomes the mod's image. A 16:9 image (for
+example 1280×720) fits most mod screens.
+
+## Libraries
+
+A mod can **reuse** libraries that your game already contains, or **bring** its own.
+
+- **Shared by the game** (`peerDependencies`). You choose which libraries your game shares with
+  mods (for example `@drincs/pixi-vn` and `pixi.js`). The mod imports them by name as usual and
+  gets the game's copy: one copy in memory, and the same state as your game. The game's
+  version must match the mod's range.
+- **Brought by the mod** (`dependencies`). Any other library is built into the mod's own code.
+  The packed mod records the exact version that was installed when it was packed.
+
+Both lists can be read through roves-api, so your game (or a mod manager screen) can show what
+each mod adds.
+
+## The roves-api `mods` module
+
+| Call | What it does |
+| ---- | ------------ |
+| `mods.isSupported()` | `false` when the game was packaged with `--mods=false` (DLC still work). |
+| `mods.list()` | Every DLC and mod found: id (`name`), kind, display name, description, cover image URL, version, author, enabled, compatible (and why not), required mods, shared and bundled libraries. |
+| `mods.setEnabled(id, enabled)` | Turns a DLC or mod on or off. |
+| `mods.setOrder(ids)` | Sets the load order: a later mod wins when two replace the same file. |
+| `mods.loadAll(api)` | Runs the `main` module of every enabled, compatible mod, in load order. |
+| `relaunch()` | Restarts the game (from `@drincs/roves-api/process`). |
+
+The enabled list and the order are saved in the player's profile. Changes take effect the next
+time the game starts, so a mod screen usually ends with a "Restart to apply" button that calls
+`relaunch()`.
+
+## Packaging your game
+
+Mods are allowed by default. To turn them off:
+
+```bash
+roves bundle --mods=false
+```
+
+To ship DLC inside your package, point `roves bundle` at each DLC folder:
+
+```bash
+roves bundle --dlc ./dlc/chapter-6
+```
+
+Mods are checked against the `name` and `version` of your game's `package.json`.
+
+`roves bundle` can also write a **mod kit** for your modders: the TypeScript types of the
+`api` object you pass to `mods.loadAll`, the list of shared libraries with their versions, and
+your game's name and version. Publish it with your game (or on npm) and modders start from it
+instead of guessing.
+
+## Making a mod
+
+```bash
+roves mod init                      # creates package.json, cover.png and a starter main module
+roves mod dev --game "C:/Games/MyGame"
+roves mod check --game "C:/Games/MyGame"
+roves mod pack                      # writes com.author.new-ending-1.2.0.rovesmod
+```
+
+- **`roves mod init`** asks for the name and the game, and fills `roves.game` and
+  `peerDependencies` from the game's mod kit when you pass `--kit`. In an existing project it
+  only adds the `roves` section to your `package.json`.
+- **`roves mod dev`** starts the game with your mod folder loaded straight from disk and
+  already enabled, without packing it. Run your own build in watch mode next to it (for example
+  `vite build --watch`); replaced files are read again on every request, and the game restarts
+  when your `main` module changes. Errors from your mod appear in the console with its id.
+- **`roves mod check`** reports what would make the mod incompatible with that copy of the
+  game, before you publish.
+- **`roves mod pack`** checks `package.json` and writes a single `.rovesmod` file with the
+  files listed in `files`. Players drop
+  it in the `mods/` folder; there is nothing to unpack.
+
+## Making a DLC
+
+DLC are made the same way, with `"roves": { "kind": "dlc" }`, from your game's project:
+
+- The first time, Roves creates your game's DLC key pair. The public key goes into every
+  package you build; keep the private key secret, as you would a code-signing certificate
+  (out of public repositories; a secret in CI).
+- `roves mod dev` loads a DLC folder without a signature, so you can work on it.
+- `roves mod pack` signs a DLC with the private key. A DLC packed without it, or changed
+  afterwards, is refused by the player.
+- `roves bundle --dlc` takes either the folder or the `.rovesmod` file, signs it if needed, and
+  ships it with the game. A DLC sold separately (for example a Steam DLC with its own
+  `steamAppId`) is installed in the `dlc/` folder next to the game.
+
+## Packmaster
+
+<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> gets a **Game / Mods & DLC**
+switch. The game side has the **Allow mods** option; the Mods & DLC side fills in the mod's `package.json`,
+picks the cover image and the build folder, and packs the `.rovesmod` for you.
+
+## Not covered yet
+
+- Mods on Android and iOS.
+- Steam Workshop: subscribing to mods from Steam is a natural next step, but isn't planned for
+  the first release.
