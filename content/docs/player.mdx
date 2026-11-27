@@ -99,6 +99,7 @@ my-game\
   icon.png            your window icon, when your game has one
   game\               your web build
   PROVENANCE.txt      versions and licenses
+  provenance\licenses\   license texts, including Chromium's third-party notices
   SHA256SUMS.txt
 ```
 
@@ -110,7 +111,8 @@ runtime when required: players don't install anything.
 <Tab value="macOS">
 
 A single `.app` bundle. Your game is in `Contents/Resources/game/`, the window icon in
-`Contents/Resources/icon.png`, and the app icon is the `.icns` file the bundle names.
+`Contents/Resources/icon.png`, and the app icon is the `.icns` file the bundle names. The license
+texts, including Chromium's third-party notices, are in `Contents/Resources/licenses/`.
 
 </Tab>
 <Tab value="Linux">
@@ -122,6 +124,7 @@ my-game/
   chrome-sandbox      Chromium's sandbox helper
   icon.png            your window icon, when your game has one
   game/               your web build
+  licenses/           license texts, including Chromium's third-party notices
 ```
 
 Extract the zip **keeping file permissions** (a normal `unzip` does), so the executable and
