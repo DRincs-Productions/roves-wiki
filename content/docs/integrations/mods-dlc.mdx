@@ -5,7 +5,7 @@ description: Let players add official DLC and community mods to your game, and b
 
 <Callout title="Requirements" type="info">
 Mods and DLC need the Roves player v0.9.2 or later and `@drincs/roves-cli` 0.6 or later (also
-inside the GitHub Action and Packmaster), plus `@drincs/roves-api` 0.11 or later in your game.
+inside the GitHub Action and Packmaster), plus `@drincs/roves-api` 0.11 or later (0.12 for `mods.isAvailable()`) in your game.
 They work on desktop (Windows, macOS, Linux), not in Android and iOS builds.
 </Callout>
 
@@ -225,6 +225,7 @@ manager screen can show what each mod adds.
 
 | Call | What it does |
 | ---- | ------------ |
+| `mods.isAvailable()` | `true` when this device handles DLC and mods (the desktop player, v0.9.2 or newer). Show your DLC and mods screen only then: it is `false` in a browser and on mobile. |
 | `mods.isSupported()` | `false` when the game was packaged with `--no-mods` (DLC still work). |
 | `mods.list()` | Every DLC and mod found: id (`name`), kind, display name, description, cover image URL, version, author, enabled, compatible (and why not), required mods, shared and bundled libraries. |
 | `mods.setEnabled(id, enabled)` | Turns a DLC or mod on or off. |
