@@ -1,4 +1,4 @@
 {
   "title": "Docs",
-  "pages": ["index", "getting-started", "player", "packmaster", "action", "vscode", "mobile", "shell", "console", "integrations", "roves-api", "performance", "mcp-diagnostics", "architecture", "faq"]
+  "pages": ["index", "getting-started", "player", "packmaster", "cli", "action", "vscode", "mobile", "shell", "console", "integrations", "roves-api", "performance", "mcp-diagnostics", "architecture", "faq"]
 }
