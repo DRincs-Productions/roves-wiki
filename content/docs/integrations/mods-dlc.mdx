@@ -23,7 +23,7 @@ them on and off.
 | Shipped in your package | yes, with `roves bundle --dlc`         | no, the player adds it                   |
 | Signed with your game's key | required                           | no                                       |
 | Steam ownership check   | optional (`steamAppId`)                | no                                       |
-| Turned off by `--mods=false` | no                                | yes                                      |
+| Turned off by `--no-mods` | no                                   | yes                                      |
 
 **Only you can make DLC for your game.** Every DLC must be signed with your game's private
 key, which stays with your game's source code and never ships. The player checks the signature
@@ -146,7 +146,7 @@ each mod adds.
 
 | Call | What it does |
 | ---- | ------------ |
-| `mods.isSupported()` | `false` when the game was packaged with `--mods=false` (DLC still work). |
+| `mods.isSupported()` | `false` when the game was packaged with `--no-mods` (DLC still work). |
 | `mods.list()` | Every DLC and mod found: id (`name`), kind, display name, description, cover image URL, version, author, enabled, compatible (and why not), required mods, shared and bundled libraries. |
 | `mods.setEnabled(id, enabled)` | Turns a DLC or mod on or off. |
 | `mods.setOrder(ids)` | Sets the load order: a later mod wins when two replace the same file. |
@@ -159,37 +159,40 @@ time the game starts, so a mod screen usually ends with a "Restart to apply" but
 
 ## Packaging your game
 
-Mods are allowed by default. To turn them off:
+Mods are allowed by default. To turn them off, pass `--no-mods`, or set `"roves": { "mods": false }`
+in your game's `package.json`:
 
 ```bash
-roves bundle --mods=false
+roves bundle -c dist --no-mods
 ```
 
 To ship DLC inside your package, point `roves bundle` at each DLC folder:
 
 ```bash
-roves bundle --dlc ./dlc/chapter-6
+roves bundle -c dist --dlc ./dlc/chapter-6
 ```
 
-Mods are checked against the `name` and `version` of your game's `package.json`.
+Mods are checked against the `name` and `version` of your game's `package.json`. `roves bundle`
+finds it in the folders above your build (`dist/`); pass `--project-dir` when it is somewhere
+else.
 
-`roves bundle` can also write a **mod kit** for your modders: the TypeScript types of the
-`api` object you pass to `mods.loadAll`, the list of shared libraries with their versions, and
-your game's name and version. Publish it with your game (or on npm) and modders start from it
-instead of guessing.
+A **mod kit** for your modders (the TypeScript types of the `api` object you pass to
+`mods.loadAll` and the libraries your game shares) is planned; until then, publish the types
+yourself.
 
 ## Making a mod
 
 ```bash
-roves mod init                      # creates package.json, cover.png and a starter main module
+roves mod init --game "C:/Games/MyGame"   # package.json, index.js and overrides/
 roves mod dev --game "C:/Games/MyGame"
 roves mod check --game "C:/Games/MyGame"
-roves mod pack                      # writes com.author.new-ending-1.2.0.rovesmod
+roves mod pack                            # writes author-new-ending-1.2.0.rovesmod
 ```
 
-- **`roves mod init`** asks for the name and the game, and fills `roves.game` and
-  `peerDependencies` from the game's mod kit when you pass `--kit`. In an existing project it
-  only adds the `roves` section to your `package.json`.
+- **`roves mod init`** creates the mod for the game you point it at (the unzipped game
+  folder, or the `.app` on macOS): `roves.game` gets the game's name and `^` its version. Add
+  your `cover.png` yourself. In an existing project it only adds the `roves` section to your
+  `package.json`; without a copy of the game, use `--game-name`.
 - **`roves mod dev`** starts the game with your mod folder loaded straight from disk and
   already enabled, without packing it. Run your own build in watch mode next to it (for example
   `vite build --watch`); replaced files are read again on every request, and the game restarts
@@ -197,16 +200,19 @@ roves mod pack                      # writes com.author.new-ending-1.2.0.rovesmo
 - **`roves mod check`** reports what would make the mod incompatible with that copy of the
   game, before you publish.
 - **`roves mod pack`** checks `package.json` and writes a single `.rovesmod` file with the
-  files listed in `files`. Players drop
-  it in the `mods/` folder; there is nothing to unpack.
+  files `npm pack` would take (those in `files`, plus `package.json` and the cover; never
+  `node_modules`), and records the exact versions of your `dependencies`. Players drop it in the
+  `mods/` folder; there is nothing to unpack.
 
 ## Making a DLC
 
 DLC are made the same way, with `"roves": { "kind": "dlc" }`, from your game's project:
 
-- The first time, Roves creates your game's DLC key pair. The public key goes into every
-  package you build; keep the private key secret, as you would a code-signing certificate
-  (out of public repositories; a secret in CI).
+- Run `roves dlc keygen` once in your game's project. It writes the private key to
+  `roves-dlc-key.pem` (and adds it to `.gitignore`) and the public key to your `package.json`,
+  so every package you build carries it. Keep the private key secret, as you would a
+  code-signing certificate: never in a public repository; in CI, store its content in the
+  `ROVES_DLC_KEY` secret.
 - `roves mod dev` loads a DLC folder without a signature, so you can work on it.
 - `roves mod pack` signs a DLC with the private key. A DLC packed without it, or changed
   afterwards, is refused by the player.
