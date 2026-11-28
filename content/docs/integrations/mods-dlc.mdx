@@ -173,6 +173,19 @@ Your game still loads a single copy: its own code imports from those chunks. Don
 `output.manualChunks` for this. A manual chunk keeps one copy inside your game, but exports only
 a few internal, minified names instead of the library's API, so a mod can't use it.
 
+To keep the download smaller, the entry can point at your own file that re-exports only what
+mods may use (the chunk keeps the same name, so it is still recognized):
+
+```js
+// src/shared/pixi.ts
+export { Assets, Container, Sprite, Texture } from "pixi.js";
+// vite.config.js: input: { index: "index.html", "pixi.js": "src/shared/pixi.ts" }
+```
+
+A full entry ships the whole library (pixi.js 8: about 860 KB, 250 KB gzipped, against 470 KB /
+130 KB when the game alone tree-shakes it); a reduced one ships only what it re-exports. The code
+is minified either way: only the exported names are kept.
+
 When you package the game, `roves bundle` looks for a chunk named after each of your
 `dependencies` (`assets/pixi.js-<hash>.js`) and lists the ones it finds, with their versions,
 as libraries your game shares. It warns you about a library that should be shared but has no
@@ -248,8 +261,26 @@ yourself.
 
 ## Making a mod
 
+The quickest start is `roves mod create`. It asks what you are making (a mod, or a DLC if you are
+the game's developer), where the game is, the name, id, description and author, and which of the
+game's shared libraries you will use. It then creates a TypeScript project already set up:
+
+- the build (tsup), the linter (Biome) and the tests (Vitest);
+- a placeholder `cover.png`, an `overrides/` folder and a starter `src/index.ts`;
+- `npm start` to run the game with your mod, and `npm run pack` to pack it;
+- for mods, a GitHub workflow that attaches the `.rovesmod` to a release.
+
+For a mod, point it at the unzipped game folder (or the `.app`). It reads which libraries the game
+shares and sets them up so your mod uses the game's own copies.
+
 ```bash
-roves mod init --game "C:/Games/MyGame"   # package.json, index.js and overrides/
+roves mod create
+```
+
+The commands below are what the project's scripts call; you can also use them by hand:
+
+```bash
+roves mod init --game "C:/Games/MyGame"   # adds the roves section to an existing project
 roves mod dev --game "C:/Games/MyGame"
 roves mod check --game "C:/Games/MyGame"
 roves mod pack                            # writes author-new-ending-1.2.0.rovesmod (a DLC: author-chapter-6.rovesmod)
@@ -273,7 +304,9 @@ roves mod pack                            # writes author-new-ending-1.2.0.roves
 ## Making a DLC
 
 DLC are made the same way, with `"roves": { "kind": "dlc" }`, from your game's project (for
-example in a `dlc-src/chapter-6/` folder next to your game's `package.json`):
+example in a `dlc-src/chapter-6/` folder next to your game's `package.json`).
+`roves mod create` asks for your game's source project and creates the DLC there, with
+`npm run game:package` to package the game for `npm start`:
 
 - `roves mod dev` loads a DLC folder as it is, so you can work on it.
 - `roves mod pack` writes `<id>.rovesmod` (no version in the name) and records that DLC version
