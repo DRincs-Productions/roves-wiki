@@ -138,15 +138,74 @@ example 1280×720) fits most mod screens.
 
 A mod can **reuse** libraries that your game already contains, or **bring** its own.
 
-- **Shared by the game** (`peerDependencies`). You choose which libraries your game shares with
-  mods (for example `@drincs/pixi-vn` and `pixi.js`). The mod imports them by name as usual and
-  gets the game's copy: one copy in memory, and the same state as your game. The game's
-  version must match the mod's range.
-- **Brought by the mod** (`dependencies`). Any other library is built into the mod's own code.
-  The packed mod records the exact version that was installed when it was packed.
+- **Brought by the mod** (`dependencies`): built into the mod's own code. Fine for small helpers
+  such as `lodash`. The packed mod records the exact version that was installed when it was
+  packed.
+- **Shared by the game** (`peerDependencies`): the mod uses the game's own copy, with the same
+  state. This is **required** for libraries that break when a page loads them twice: they keep
+  global state or registries, own the one WebGL or audio context, or compare objects with
+  `instanceof`. With two copies of `pixi.js`, for example, the game stops working.
 
-Both lists can be read through roves-api, so your game (or a mod manager screen) can show what
-each mod adds.
+Libraries to always share: `pixi.js` and `@pixi/*`, `@drincs/pixi-vn`, `phaser`, `three`,
+`@babylonjs/core`, `excalibur`, `kaplay`/`kaboom`, `matter-js`, `planck`, `tone`, `howler`,
+`@pixi/sound`, `motion`/`framer-motion`, `gsap`, and the UI framework (`react`/`react-dom`, `vue`,
+`solid-js`).
+
+### Sharing a library from your game
+
+You decide how your game is built: Roves does not change your build. To share a library, give it
+its own **entry chunk named after the package, without its scope** (`@drincs/pixi-vn` becomes
+`pixi-vn`), and keep its public API with `preserveEntrySignatures: "strict"`:
+
+```js
+// vite.config.js
+export default {
+  build: {
+    rollupOptions: {
+      input: { index: "index.html", "pixi.js": "pixi.js", "pixi-vn": "@drincs/pixi-vn", tone: "tone" },
+      preserveEntrySignatures: "strict",
+    },
+  },
+};
+```
+
+Your game still loads a single copy: its own code imports from those chunks. Don't use
+`output.manualChunks` for this. A manual chunk keeps one copy inside your game, but exports only
+a few internal, minified names instead of the library's API, so a mod can't use it.
+
+When you package the game, `roves bundle` looks for a chunk named after each of your
+`dependencies` (`assets/pixi.js-<hash>.js`) and lists the ones it finds, with their versions,
+as libraries your game shares. It warns you about a library that should be shared but has no
+chunk, or was split with `manualChunks`.
+
+### Using a shared library from a mod
+
+Declare the library in `peerDependencies` with the versions you support, keep it out of your
+mod's bundle, and point it at the game's copy, which the player serves at
+`/__mods/_shared/<package>.js`:
+
+```js
+// vite.config.js of the mod
+export default {
+  build: {
+    lib: { entry: "src/index.js", formats: ["es"], fileName: () => "index.js" },
+    rollupOptions: {
+      external: ["pixi.js", "@drincs/pixi-vn"],
+      output: {
+        paths: {
+          "pixi.js": "/__mods/_shared/pixi.js.js",
+          "@drincs/pixi-vn": "/__mods/_shared/@drincs/pixi-vn.js",
+        },
+      },
+    },
+  },
+};
+```
+
+Your code keeps importing `pixi.js` as usual, and gets the very objects the game uses.
+`roves mod init --game` lists what the game shares, and `roves mod check` tells you when your
+range doesn't match the game's version. Both lists can be read through roves-api, so a mod
+manager screen can show what each mod adds.
 
 ## The roves-api `mods` module
 
