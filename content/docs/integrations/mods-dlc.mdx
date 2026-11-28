@@ -3,9 +3,10 @@ title: Mods and DLC
 description: Let players add official DLC and community mods to your game, and build them with the Roves tools.
 ---
 
-<Callout title="Coming soon" type="info">
-This page describes a planned feature. It isn't in a released player yet, and names and
-options can still change before it ships.
+<Callout title="Requirements" type="info">
+Mods and DLC need the Roves player v0.9.2 or later and `@drincs/roves-cli` 0.6 or later (also
+inside the GitHub Action and Packmaster), plus `@drincs/roves-api` 0.11 or later in your game.
+They work on desktop (Windows, macOS, Linux), not in Android and iOS builds.
 </Callout>
 
 Roves can load extra content next to your game: **DLC** that you publish yourself, and
@@ -321,9 +322,11 @@ example in a `dlc-src/chapter-6/` folder next to your game's `package.json`).
 
 ## Packmaster
 
-<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> gets a **Game / Mods & DLC**
-switch. The game side has the **Allow mods** option; the Mods & DLC side fills in the mod's `package.json`,
-picks the cover image and the build folder, and packs the `.rovesmod` for you.
+<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> has a **Game / Mods & DLC**
+switch at the top. On the game side, the advanced settings have **Allow mods**, the list of
+official DLC to ship and your game's project folder. The **Mods & DLC** screen creates a new
+mod or DLC project, opens an existing one (name, version, cover), checks it against a packaged
+game, packs the `.rovesmod` and starts the game with it for a quick try.
 
 ## Not covered yet
 
