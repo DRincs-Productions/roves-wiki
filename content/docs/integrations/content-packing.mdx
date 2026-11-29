@@ -15,15 +15,19 @@ game: the page sees exactly the same files, at the same URLs.
 game/
   roves-content.json      describes the archives below
   code.pack               every code file: index.html, JS chunks, CSS, JSON, WebAssembly
-  data-root.pack          the other files at the root of your build (icons, ...)
-  data-assets.pack        the other files of the assets/ folder (images, sounds, ...)
-  data-sounds.pack        ... one archive per top-level folder
-  data-sounds-2.pack      a folder bigger than the size limit is split
+  root.pack               the other files at the root of your build (icons, ...)
+  assets-images.pack      the files of assets/images/ (and its subfolders)
+  assets.pack             the files directly in assets/
+  sounds.pack             ... one archive per folder, by its first two levels
+  sounds-2.pack           a folder bigger than the size limit is split
 ```
 
 - **Code** goes into one archive, because the page needs all of it to start.
-- **Assets** are grouped by their top-level folder, in path order, so the files of one folder
-  sit next to each other. Each archive is at most **300 MB** by default.
+- **Assets** are grouped by their first two folder levels (`assets/images/bg/a.png` goes to
+  `assets-images.pack`), in path order, so the files of one folder sit next to each other. Each
+  archive is at most **300 MB** by default. If one of your folders is called `root` or `code`,
+  its archive gets a `~2` suffix (`root~2.pack`), so it never mixes with the root files or the
+  code.
 
 ## Why it is faster
 

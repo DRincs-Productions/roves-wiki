@@ -102,14 +102,17 @@ my-game\
   libcef.dll, *.pak, locales\, ...   Chromium runtime
   icon.png            your window icon, when your game has one
   game\               your game: a few archives and roves-content.json (or loose files)
-  PROVENANCE.txt      versions and licenses
-  provenance\licenses\   license texts, including Chromium's third-party notices
+  licenses\           license texts (Roves, Chromium and its components, the Rust crates)
+                      and a README.txt that lists them
   SHA256SUMS.txt
 ```
 
 `play.exe` always loads the `game\` folder next to it, whatever the working directory, so
 shortcuts work. The package includes everything it needs, including the Microsoft Visual C++
 runtime when required: players don't install anything.
+
+Keep the `licenses\` folder when you distribute your game: the licenses of Chromium and of the
+other components inside the player require their texts to travel with it.
 
 </Tab>
 <Tab value="macOS">
@@ -128,7 +131,8 @@ my-game/
   chrome-sandbox      Chromium's sandbox helper
   icon.png            your window icon, when your game has one
   game/               your game: a few archives and roves-content.json (or loose files)
-  licenses/           license texts, including Chromium's third-party notices
+  licenses/           license texts (Roves, Chromium and its components, the Rust crates)
+                      and a README.txt that lists them
 ```
 
 Extract the zip **keeping file permissions** (a normal `unzip` does), so the executable and

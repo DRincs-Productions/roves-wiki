@@ -174,6 +174,12 @@ Your game still loads a single copy: its own code imports from those chunks. Don
 `output.manualChunks` for this. A manual chunk keeps one copy inside your game, but exports only
 a few internal, minified names instead of the library's API, so a mod can't use it.
 
+List each shared library in your `dependencies`, even one you only get through another package
+(`pixi.js`, `tone` and `motion` with `@drincs/pixi-vn`): Roves only looks at `dependencies`.
+It reads the versions from `node_modules`, or from `package-lock.json` when you package a `dist/`
+built in another job. The [visual-novel-template](https://github.com/DRincs-Productions/visual-novel-template)
+shares `pixi.js`, `@drincs/pixi-vn`, `tone` and `motion` this way.
+
 To keep the download smaller, the entry can point at your own file that re-exports only what
 mods may use (the chunk keeps the same name, so it is still recognized):
 
