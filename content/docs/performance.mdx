@@ -76,6 +76,11 @@ These gaps are the current work; this page is updated when they change.
   `try`/`catch` so the rest of the game keeps running.
 - Many scenes with an animated element per letter cost more here than in Chrome; animating
   the line as a whole is cheaper.
+- The first time a screen with new visual effects (blur, shadows, an animated dialog) is
+  drawn, the graphics card compiles its shaders and one frame can freeze, so an opening
+  animation may be skipped. It only happens on a launch with a cold GPU cache (first launch,
+  after an update), as in Chrome. Use [`prepare()`](/docs/roves-api/startup) to draw those
+  screens once under the startup screen.
 
 ## Tips
 

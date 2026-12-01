@@ -1,0 +1,51 @@
+---
+title: startup
+description: prepare() — draw your heavy screens once, under the Roves startup screen, on the launches where the GPU has not compiled them yet.
+---
+
+<Callout title="Not released yet" type="warn">
+`@drincs/roves-api/startup` and the player support for it are in development for the
+Windows player. On players that do not support it, `prepare()` simply does nothing.
+</Callout>
+
+## The problem it solves
+
+The first time a game draws a new combination of visual effects — a blurred, shadowed dialog
+that fades and zooms in, for example — the graphics card has to compile the shaders for it.
+That can freeze a single frame for a fraction of a second, so a short opening animation is
+never seen. Roves keeps the compiled shaders in the player's profile, so this only happens
+on a launch with a **cold GPU cache**: the first launch after installing, after a Roves
+update, or after the player's cache was cleared. The same happens in Chrome.
+
+The shaders can only be prepared by drawing the real screen once on that machine: they
+depend on the graphics card, its driver and the exact effects used.
+
+## prepare()
+
+```ts
+import { prepare } from "@drincs/roves-api/startup";
+
+// Once the main menu is ready:
+await prepare(async () => {
+  openSettings(); // draw the screen for real
+  await nextFrames(2); // let it paint
+  closeSettings();
+});
+```
+
+- On a launch with a cold GPU cache, Roves keeps its startup screen over the game while your
+  function runs. The screens are drawn for real (so every shader they need is compiled), but
+  the player only sees the startup screen, and their input waits.
+- On every other launch, and in a browser, on mobile or in older players, the function is
+  not called: `prepare()` resolves to `false` right away.
+- When the function ends (or throws), Roves shows the game. If it never ends, the startup
+  screen gives way after 10 seconds anyway; that launch still counts as prepared.
+- `isPrepareNeeded()` tells whether this launch prepares, without running anything.
+
+You do not need to declare anything: when you package the game, `roves bundle` finds the
+`prepare()` call in the build and tells the player to wait for it.
+
+<Callout title="Keep it short" type="info">
+Only open what is slow the first time (dialogs with blur, shadows or animations), for a
+couple of frames each. Every millisecond here is a longer first startup.
+</Callout>
