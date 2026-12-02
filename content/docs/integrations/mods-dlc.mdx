@@ -329,11 +329,22 @@ example in a `dlc-src/chapter-6/` folder next to your game's `package.json`).
 
 ## Packmaster
 
+Packmaster creates the mod or DLC project. Install its dependencies separately in the generated folder.
+
 <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> has a **Game / Mods & DLC**
 switch at the top. On the game side, the advanced settings have **Allow mods**, the list of
 official DLC to ship and your game's project folder. The **Mods & DLC** screen creates a new
 mod or DLC project, opens an existing one (name, version, cover), checks it against a packaged
 game, packs the `.rovesmod` and starts the game with it for a quick try.
+
+To open an existing mod or DLC, use **Browse** to select its project folder and
+**Continue** to open its dedicated workspace. From there you can view the add-on details,
+check compatibility, pack it or try it in the game. Use **Back** to return to the project
+chooser. Packmaster remembers the last successfully opened folder.
+
+In **Game folder**, choose the extracted Roves package folder containing the executable
+(or the `.app` on macOS) when creating a mod, checking an add-on or trying it in the game.
+When creating a DLC, choose the source project folder containing `package.json`.
 
 ## Not covered yet
 
