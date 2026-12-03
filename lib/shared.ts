@@ -38,6 +38,9 @@ export const homeBadges = [
 // server and one Ko-fi page, not a Roves-specific one.
 export const discordUrl = "https://discord.gg/E95FZWakzp";
 export const kofiUrl = "https://ko-fi.com/pixivn";
+// Public supporters list of that Ko-fi page, served by the Pixi'VN wiki and
+// shown on the home page's "Made Possible by You" section.
+export const kofiSupportersEndpoint = "https://kofi.pixi-vn.com/api/supporters?sort=recent&limit=50&offset=0";
 
 // Repos whose GitHub contributors are shown on the home page's "Made Possible
 // by You" section (components/contributing.tsx) — every repo under the Roves
