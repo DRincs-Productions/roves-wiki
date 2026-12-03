@@ -263,51 +263,50 @@ export default function HomePage() {
         </Reveal>
       </Section>
 
-      {/* Intro and artwork share a row; the logo grid spans the full width below so each card
-          keeps a usable width (2 columns on phones, 4 from sm up). */}
-      <Section labelledBy="tools">
-        <div className="grid items-center gap-10 lg:grid-cols-2">
-          <Reveal className="lg:order-2">
-            <FramedImage
-              src="/showcase/game.webp"
-              alt="Pixel-art adventurer overlooking a volcanic valley"
-              caption="Illustrative game concept"
-            />
-          </Reveal>
+      {/* Heading and logo grid share the left column, the artwork sits on the right from lg;
+          below lg everything stacks in reading order. Compact tiles: 2 columns on phones, 4 from sm. */}
+      <Section labelledBy="tools" className="grid items-center gap-10 lg:grid-cols-2">
+        <div className="min-w-0">
           <SectionHeading id="tools" title="Works with the tools you use">
             Use your preferred web game engine or rendering library. You can also use a framework like React for menus,
             overlays or the rest of the interface.
           </SectionHeading>
+          <ul className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {gameTools.map((tool) => (
+              <li key={tool.name} className="min-w-0">
+                <a
+                  href={tool.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="roves-frame roves-frame--sm roves-frame--interactive roves-frame--tile flex h-full flex-col items-center gap-1.5 px-2 py-2.5 text-center text-sm font-medium text-fd-foreground"
+                >
+                  <span aria-hidden="true" className="flex size-14 items-center justify-center sm:size-16">
+                    {tool.icon && <BrandIcon icon={tool.icon} className="size-12 sm:size-14" />}
+                    {tool.image && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={tool.image}
+                        alt=""
+                        width={64}
+                        height={64}
+                        loading="lazy"
+                        className="size-14 rounded-sm object-contain sm:size-16"
+                      />
+                    )}
+                  </span>
+                  <span className="max-w-full break-words leading-tight">{tool.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          {gameTools.map((tool) => (
-            <li key={tool.name} className="min-w-0">
-              <a
-                href={tool.href}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="roves-frame roves-frame--sm roves-frame--interactive flex h-full flex-col items-center gap-3 px-3 py-5 text-center text-sm font-medium text-fd-foreground sm:py-6 sm:text-base"
-              >
-                <span aria-hidden="true" className="flex size-14 items-center justify-center sm:size-16">
-                  {tool.icon && <BrandIcon icon={tool.icon} className="size-12 sm:size-14" />}
-                  {tool.image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={tool.image}
-                      alt=""
-                      width={64}
-                      height={64}
-                      loading="lazy"
-                      className="size-14 rounded-sm object-contain sm:size-16"
-                    />
-                  )}
-                </span>
-                <span className="max-w-full break-words">{tool.name}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-xs text-fd-muted-foreground">Examples: anything that runs in Chromium can be packaged.</p>
+        <Reveal>
+          <FramedImage
+            src="/showcase/game.webp"
+            alt="Pixel-art adventurer overlooking a volcanic valley"
+            caption="Illustrative game concept"
+          />
+        </Reveal>
       </Section>
 
       <Section labelledBy="platforms">

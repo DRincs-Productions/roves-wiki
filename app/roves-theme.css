@@ -142,6 +142,23 @@
   color: #21100d;
 }
 
+/* Compact logo tile (home "tools" grid): a firmer edge at rest; on hover and keyboard focus
+   the interactive rules light the edge fully and the label takes the primary color. */
+.roves-frame--tile {
+  --edge: 2px;
+  transition:
+    filter 200ms ease-out,
+    translate 200ms ease-out,
+    color 200ms ease-out;
+}
+.roves-frame--tile::before {
+  opacity: 0.75;
+}
+.roves-frame--tile:hover,
+.roves-frame--tile:focus-visible {
+  color: var(--color-fd-primary);
+}
+
 /* Media inset in a default frame (about 0.5rem of padding): its cuts follow the frame's. */
 .roves-frame-media {
   --c: 0.95rem;
