@@ -44,7 +44,7 @@ export function SiteHeader() {
             className="roves-header__brand inline-flex h-12 items-center gap-2 justify-self-start sm:h-auto"
             aria-label={`${appName} home`}
           >
-            <Image src={LogoImg} alt="" width={34} height={34} priority className="size-8.5" />
+            <Image src={LogoImg} alt="" width={40} height={40} priority className="size-10" />
             <span aria-hidden="true" className="roves-wordmark text-2xl">
               {appName}
             </span>
