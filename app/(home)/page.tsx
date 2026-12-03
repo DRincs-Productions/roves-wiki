@@ -19,7 +19,6 @@ import {
   siIos,
   siLinux,
   siPlaycanvas,
-  siReact,
   siRust,
   siThreedotjs,
   siWgpu,
@@ -42,15 +41,17 @@ export const metadata: Metadata = {
 const cliInstall = 'npm install -g @drincs/roves-cli';
 const pixiVnUrl = 'https://pixi-vn.com/';
 
-// Examples of what runs in Roves. Icons come from simple-icons; PixiJS and Phaser are not in
-// simple-icons, so their official logos are served from public/showcase.
+// Examples of what runs in Roves. Icons come from simple-icons; engines that are not in
+// simple-icons use their official logos served from public/showcase.
 const gameTools: { name: string; href: string; icon?: SimpleIcon; image?: string }[] = [
   { name: 'PixiJS', href: 'https://pixijs.com/', image: '/showcase/pixijs.png' },
   { name: 'Three.js', href: 'https://threejs.org/', icon: siThreedotjs },
   { name: 'Phaser', href: 'https://phaser.io/', image: '/showcase/phaser.png' },
+  { name: 'Excalibur.js', href: 'https://excaliburjs.com/', image: '/showcase/excalibur.png' },
+  { name: 'KAPLAY', href: 'https://kaplayjs.com/', image: '/showcase/kaplay.png' },
   { name: 'Babylon.js', href: 'https://www.babylonjs.com/', icon: siBabylondotjs },
   { name: 'PlayCanvas', href: 'https://playcanvas.com/', icon: siPlaycanvas },
-  { name: 'React', href: 'https://react.dev/', icon: siReact },
+  { name: 'GDevelop', href: 'https://gdevelop.io/', image: '/showcase/gdevelop.png' },
 ];
 
 const platforms: {
@@ -262,49 +263,51 @@ export default function HomePage() {
         </Reveal>
       </Section>
 
-      <Section labelledBy="tools" className="grid items-center gap-10 lg:grid-cols-2">
-        <Reveal className="lg:order-2">
-          <FramedImage
-            src="/showcase/game.webp"
-            alt="Pixel-art adventurer overlooking a volcanic valley"
-            caption="Illustrative game concept"
-          />
-        </Reveal>
-        <div>
+      {/* Intro and artwork share a row; the logo grid spans the full width below so each card
+          keeps a usable width (2 columns on phones, 4 from sm up). */}
+      <Section labelledBy="tools">
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <Reveal className="lg:order-2">
+            <FramedImage
+              src="/showcase/game.webp"
+              alt="Pixel-art adventurer overlooking a volcanic valley"
+              caption="Illustrative game concept"
+            />
+          </Reveal>
           <SectionHeading id="tools" title="Works with the tools you use">
             Use your preferred web game engine or rendering library. You can also use a framework like React for menus,
             overlays or the rest of the interface.
           </SectionHeading>
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {gameTools.map((tool) => (
-              <li key={tool.name}>
-                <a
-                  href={tool.href}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="roves-frame roves-frame--sm roves-frame--interactive flex items-center gap-2.5 px-4 py-3 text-sm font-medium text-fd-foreground"
-                >
-                  {tool.icon && <BrandIcon icon={tool.icon} className="size-5 shrink-0" />}
+        </div>
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {gameTools.map((tool) => (
+            <li key={tool.name} className="min-w-0">
+              <a
+                href={tool.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="roves-frame roves-frame--sm roves-frame--interactive flex h-full flex-col items-center gap-3 px-3 py-5 text-center text-sm font-medium text-fd-foreground sm:py-6 sm:text-base"
+              >
+                <span aria-hidden="true" className="flex size-14 items-center justify-center sm:size-16">
+                  {tool.icon && <BrandIcon icon={tool.icon} className="size-12 sm:size-14" />}
                   {tool.image && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={tool.image}
                       alt=""
-                      width={20}
-                      height={20}
+                      width={64}
+                      height={64}
                       loading="lazy"
-                      className="size-5 shrink-0 rounded-sm object-contain"
+                      className="size-14 rounded-sm object-contain sm:size-16"
                     />
                   )}
-                  {tool.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-fd-muted-foreground">
-            Examples: anything that runs in Chromium can be packaged.
-          </p>
-        </div>
+                </span>
+                <span className="max-w-full break-words">{tool.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-fd-muted-foreground">Examples: anything that runs in Chromium can be packaged.</p>
       </Section>
 
       <Section labelledBy="platforms">
