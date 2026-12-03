@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import type { ReactNode } from 'react';
 import {
   type SimpleIcon,
@@ -25,7 +24,6 @@ import {
 } from 'simple-icons';
 import { Contributing } from '@/components/contributing';
 import { BrandIcon } from '@/components/home/brand-icon';
-import LogoImg from '@/app/icon.png';
 import { CopyCommand } from '@/components/home/copy-command';
 import { Frame, FramedImage, Section, SectionHeading, frameButtonClass } from '@/components/home/frame';
 import { IntroScope, Reveal } from '@/components/home/motion';
@@ -177,17 +175,9 @@ export default function HomePage() {
       <section aria-labelledby="hero-title" className="mx-auto w-full max-w-6xl px-6 pt-8 pb-10 sm:pt-14 lg:pt-20">
         <IntroScope className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <div className="min-w-0">
-            <div data-intro="0" className="flex items-center gap-3 sm:gap-4">
-              <Image
-                src={LogoImg}
-                alt=""
-                width={72}
-                height={72}
-                priority
-                className="size-12 shrink-0 sm:size-16 lg:size-[4.5rem]"
-              />
-              <p className="roves-wordmark text-6xl sm:text-7xl lg:text-8xl">Roves</p>
-            </div>
+            <p data-intro="0" className="roves-wordmark text-6xl sm:text-7xl lg:text-8xl">
+              Roves
+            </p>
             <h1
               id="hero-title"
               data-intro="1"
