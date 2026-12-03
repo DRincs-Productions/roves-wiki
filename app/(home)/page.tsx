@@ -1,14 +1,10 @@
 import {
   ArrowRight,
   BookOpen,
-  Bot,
   Gamepad2,
   Globe,
   Monitor,
-  Package,
-  Puzzle,
   Smartphone,
-  Trophy,
   Workflow,
 } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -45,39 +41,6 @@ export const metadata: Metadata = {
 
 const cliInstall = 'npm install -g @drincs/roves-cli';
 const pixiVnUrl = 'https://pixi-vn.com/';
-
-const ships: { icon: ReactNode; title: string; text: string }[] = [
-  {
-    icon: <Package className="size-5" />,
-    title: 'Prebuilt desktop shells',
-    text: 'Package your game without installing a Rust or C toolchain.',
-  },
-  {
-    icon: <Globe className="size-5" />,
-    title: 'Chromium through CEF',
-    text: "Your JavaScript runs in Chromium's V8, with Canvas, WebGL and Web Audio.",
-  },
-  {
-    icon: <Workflow className="size-5" />,
-    title: 'Native features from JS',
-    text: 'Reach Roves from JavaScript or TypeScript through @drincs/roves-api.',
-  },
-  {
-    icon: <Trophy className="size-5" />,
-    title: 'Steam integration',
-    text: 'Achievements, stats and the overlay in Steam-enabled desktop builds.',
-  },
-  {
-    icon: <Puzzle className="size-5" />,
-    title: 'DLC and mods',
-    text: 'Scaffold, test and package official DLC and community mods.',
-  },
-  {
-    icon: <Bot className="size-5" />,
-    title: 'AI playtesting',
-    text: 'An optional MCP bridge lets an agent play your development builds.',
-  },
-];
 
 // Examples of what runs in Roves. Icons come from simple-icons; PixiJS and Phaser are not in
 // simple-icons, so their official logos are served from public/showcase.
@@ -277,28 +240,6 @@ export default function HomePage() {
           </figure>
         </IntroScope>
       </section>
-
-      <Section labelledBy="ships">
-        <p id="ships" className="max-w-2xl text-fd-muted-foreground">
-          Roves provides prebuilt desktop shells. Build your game as you already do, then package it with Packmaster,
-          the CLI or GitHub Actions.
-        </p>
-        <Reveal items=":scope > ul > li">
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ships.map((item) => (
-              <li key={item.title}>
-                <Frame className="h-full p-6">
-                  <span aria-hidden="true" className="text-[var(--roves-edge-alt)]">
-                    {item.icon}
-                  </span>
-                  <h3 className="mt-3 text-xl text-fd-foreground">{item.title}</h3>
-                  <p className="mt-2 text-sm text-fd-muted-foreground">{item.text}</p>
-                </Frame>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </Section>
 
       <Section labelledBy="gui" className="grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div>
