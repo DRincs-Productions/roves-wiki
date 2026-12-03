@@ -15,8 +15,9 @@ import type { ReactNode } from 'react';
 import { siClaude } from 'simple-icons';
 import { BrandIcon } from '@/components/home/brand-icon';
 import { CopyCommand } from '@/components/home/copy-command';
-import { IntroScope } from '@/components/home/motion';
 import { Frame, Section, SectionHeading, frameButtonClass } from '@/components/home/frame';
+import { HeroArt, heroGridClass, heroSectionClass } from '@/components/home/hero-art';
+import { IntroScope } from '@/components/home/motion';
 
 export const metadata: Metadata = {
   title: 'AI agents - Roves',
@@ -68,6 +69,28 @@ const capabilities: { icon: ReactNode; title: string; tools: string[]; text: str
 const skillInstalls: { agent: string; icon?: ReactNode; command: string }[] = [
   {
     agent: 'Codex',
+    icon: (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/showcase/openai-black.svg"
+          alt=""
+          aria-hidden="true"
+          width={16}
+          height={16}
+          className="size-4 dark:hidden"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/showcase/openai-white.svg"
+          alt=""
+          aria-hidden="true"
+          width={16}
+          height={16}
+          className="hidden size-4 dark:block"
+        />
+      </>
+    ),
     command: "npx skills@latest add DRincs-Productions/roves --skill '*' --agent codex -g -y",
   },
   {
@@ -110,19 +133,21 @@ const guides = [
 
 export default function AgentsPage() {
   return (
-    <main className="flex flex-1 flex-col">
-      <section aria-labelledby="agents-title" className="mx-auto w-full max-w-6xl px-6 pt-10 pb-8 sm:pt-14">
-        <Frame size="hero" className="grid grid-cols-[minmax(0,1fr)] gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:p-12">
-          <IntroScope className="min-w-0">
-            <h1 id="agents-title" data-intro="0" className="text-4xl text-fd-foreground sm:text-5xl">
+    // Same widths as the home page: the open hero up to 90rem, the following sections up to
+    // 80rem through Section's custom properties, with 2rem gutters from lg.
+    <main className="flex flex-1 flex-col [--roves-section-max:80rem] lg:[--roves-section-gutter:2rem]">
+      <section aria-labelledby="agents-title" className={heroSectionClass}>
+        <IntroScope className={heroGridClass}>
+          <div className="min-w-0">
+            <h1 id="agents-title" data-intro="0" className="max-w-xl text-4xl text-fd-foreground sm:text-5xl lg:text-6xl">
               Let an AI agent playtest your game
             </h1>
-            <p data-intro="1" className="mt-4 text-lg text-fd-muted-foreground">
+            <p data-intro="1" className="mt-5 max-w-xl text-base text-fd-muted-foreground sm:text-lg">
               Enable the optional MCP bridge to let an AI agent playtest your Roves game locally. Like a browser
               automation tool, it can see the game through screenshots, inspect its interface, and interact directly by
               clicking, pressing keys, and typing.
             </p>
-            <div data-intro="2" className="mt-6 flex flex-wrap gap-3">
+            <div data-intro="3" className="mt-7 flex flex-wrap gap-3">
               <Link href="/docs/mcp-diagnostics" className={frameButtonClass('primary')}>
                 <BookOpen aria-hidden="true" className="size-4" />
                 AI playtesting guide
@@ -131,18 +156,33 @@ export default function AgentsPage() {
                 Agent Skills
               </a>
             </div>
-          </IntroScope>
-          <div className="flex min-w-0 flex-col justify-center gap-4">
-            <p className="text-sm font-medium text-fd-foreground">Install the CLI globally</p>
-            <CopyCommand command="npm install -g @drincs/roves-cli" label="Install the Roves CLI" />
-            <p className="text-sm font-medium text-fd-foreground">Package a development build with the bridge</p>
-            <CopyCommand command="roves bundle -c dist --enable-mcp" label="Package an MCP-enabled build" />
-            <p className="text-sm text-fd-muted-foreground">
-              Or use Packmaster&apos;s <strong className="text-fd-foreground">AI interaction (MCP)</strong> option, or{' '}
-              <code>enable-mcp: &apos;true&apos;</code> in the GitHub Action.
-            </p>
           </div>
-        </Frame>
+
+          <HeroArt
+            src="/showcase/agents-hero.webp"
+            alt="A hovering AI drone scans a game level, tracing wireframe paths toward a character crossing basalt platforms"
+          />
+        </IntroScope>
+      </section>
+
+      <Section labelledBy="setup">
+        <SectionHeading id="setup" title="Set up the bridge">
+          Package a development build with the bridge, then register its mcp/server.mjs in your MCP client.
+        </SectionHeading>
+        <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
+          <li className="min-w-0">
+            <p className="mb-2 text-sm font-medium text-fd-foreground">Install the CLI globally</p>
+            <CopyCommand command="npm install -g @drincs/roves-cli" label="Install the Roves CLI" />
+          </li>
+          <li className="min-w-0">
+            <p className="mb-2 text-sm font-medium text-fd-foreground">Package a development build with the bridge</p>
+            <CopyCommand command="roves bundle -c dist --enable-mcp" label="Package an MCP-enabled build" />
+          </li>
+        </ol>
+        <p className="mt-5 text-sm text-fd-muted-foreground">
+          Or use Packmaster&apos;s <strong className="text-fd-foreground">AI interaction (MCP)</strong> option, or{' '}
+          <code>enable-mcp: &apos;true&apos;</code> in the GitHub Action.
+        </p>
 
         <Frame size="sm" role="note" className="mt-6 flex items-start gap-3 p-4 text-sm">
           <ShieldAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[var(--roves-edge)]" />
@@ -152,7 +192,7 @@ export default function AgentsPage() {
             packages never contain it.
           </p>
         </Frame>
-      </section>
+      </Section>
 
       <Section labelledBy="capabilities">
         <SectionHeading id="capabilities" title="See, play and inspect">

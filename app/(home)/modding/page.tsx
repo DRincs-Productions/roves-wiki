@@ -1,9 +1,11 @@
-import { ArrowRight, BookOpen, Code2, FileStack, MousePointerClick, PackageCheck, Terminal } from 'lucide-react';
+import { ArrowRight, BookOpen, Code2, Languages, MousePointerClick, PackageCheck, Terminal } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { CopyCommand } from '@/components/home/copy-command';
-import { IntroScope } from '@/components/home/motion';
 import { Frame, FramedImage, Section, SectionHeading, frameButtonClass } from '@/components/home/frame';
+import { HeroArt, heroGridClass, heroSectionClass } from '@/components/home/hero-art';
+import { IntroScope, Reveal } from '@/components/home/motion';
 
 export const metadata: Metadata = {
   title: 'Mods and DLC - Roves',
@@ -12,23 +14,6 @@ export const metadata: Metadata = {
 };
 
 const modsGuide = '/docs/integrations/mods-dlc';
-
-const comparison: { label: string; mod: string; dlc: string }[] = [
-  { label: 'Made by', mod: 'Anyone', dlc: 'You, the game developer' },
-  {
-    label: 'Where it lives',
-    mod: "mods/ next to the game, or the player's profile folder",
-    dlc: 'dlc/ next to the game',
-  },
-  { label: 'Shipped in your package', mod: 'No, the player adds it', dlc: 'Yes, with roves bundle --dlc' },
-  { label: 'File name', mod: '<id>-<version>.rovesmod', dlc: '<id>.rovesmod' },
-  {
-    label: 'Loads when',
-    mod: 'Always, unless mods are turned off',
-    dlc: 'It matches one of your recorded official DLC',
-  },
-  { label: 'Steam ownership check', mod: 'No', dlc: 'Optional (steamAppId)' },
-];
 
 const cliSteps: { command: string; text: string }[] = [
   {
@@ -50,21 +35,29 @@ const cliSteps: { command: string; text: string }[] = [
   },
 ];
 
-const abilities = [
+// What people can build. Each card names the mechanism that makes it work, so the page stays
+// in step with the Mods and DLC guide.
+const builds: { icon: ReactNode; title: string; who: string; text: string; tags: string[] }[] = [
   {
-    icon: <FileStack className="size-5" />,
-    title: 'Replace or add files',
-    text: 'An overrides/ folder mirrors your game paths: images, sounds, translations, story files and JSON data, with no code.',
+    icon: <Languages className="size-5" />,
+    title: 'Translations and texture packs',
+    who: 'Community mods, no code',
+    text: 'An overrides/ folder mirrors your game paths. A mod that ships overrides/assets/backgrounds/park.png replaces your park background; new paths add files. Translations, images, sounds, story files and JSON data change this way without your game doing anything special.',
+    tags: ['overrides/'],
   },
   {
     icon: <Code2 className="size-5" />,
-    title: 'Run code',
-    text: "A mod's main module receives the api object your game passes to mods.loadAll(api). You choose what modders can reach.",
+    title: 'Scripted mods on your API',
+    who: 'Community mods, with code',
+    text: "Your game calls mods.loadAll(api) and every enabled mod's main module receives that api object. Expose only what modders should reach, such as adding a story label, a character or a minigame.",
+    tags: ['mods.loadAll(api)', 'defineMod'],
   },
   {
     icon: <PackageCheck className="size-5" />,
-    title: 'Only your DLC load',
-    text: 'Roves records each official DLC with a fingerprint of the exact file. A changed or third-party DLC is never started.',
+    title: 'New chapters and optional add-ons',
+    who: 'Official DLC, by you',
+    text: 'Pack a chapter from your game project and Roves records its id, version and file fingerprint. Ship it in dlc/ next to the game, or sell it separately with an optional Steam ownership check. A changed or third-party DLC is never started.',
+    tags: ['roves-dlc.json', 'roves bundle --dlc'],
   },
 ];
 
@@ -81,89 +74,72 @@ const docs = [
 
 export default function ModdingPage() {
   return (
-    <main className="flex flex-1 flex-col">
-      <section aria-labelledby="modding-title" className="mx-auto w-full max-w-6xl px-6 pt-10 pb-8 sm:pt-14">
-        <Frame size="hero" className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 p-6 sm:p-10 md:grid-cols-2 lg:p-12">
-          <IntroScope className="min-w-0">
-            <h1 id="modding-title" data-intro="0" className="text-4xl text-fd-foreground sm:text-5xl">
-              Mods and official DLC
+    // Same widths as the home page: the open hero up to 90rem, the following sections up to
+    // 80rem through Section's custom properties, with 2rem gutters from lg.
+    <main className="flex flex-1 flex-col [--roves-section-max:80rem] lg:[--roves-section-gutter:2rem]">
+      <section aria-labelledby="modding-title" className={heroSectionClass}>
+        <IntroScope className={heroGridClass}>
+          <div className="min-w-0">
+            <h1 id="modding-title" data-intro="0" className="max-w-xl text-4xl text-fd-foreground sm:text-5xl lg:text-6xl">
+              Modding &amp; official DLC
             </h1>
-            <p data-intro="1" className="mt-4 text-lg text-fd-muted-foreground">
-              Roves lets you create community mods and official DLC for your game. Use the Roves CLI or Packmaster to
-              scaffold, test and package add-ons. Mods can add or override game content, and you can bundle official DLC
-              with your game.
+            <p data-intro="1" className="mt-5 max-w-xl text-lg text-fd-foreground sm:text-xl">
+              Make your game easy to extend, for your players and for you.
             </p>
-            <p data-intro="1" className="mt-3 text-sm text-fd-muted-foreground">
+            <p data-intro="1" className="mt-4 max-w-xl text-base text-fd-muted-foreground sm:text-lg">
+              Community mods and your official DLC share one workflow: scaffold, test and pack a single .rovesmod file
+              with the Roves CLI or Packmaster. You register each DLC, and the player loads it only when it matches the
+              list recorded in your packaged game. Community mods need no individual registration: once enabled, every
+              compatible mod loads.
+            </p>
+            <p data-intro="1" className="mt-3 max-w-xl text-sm text-fd-muted-foreground">
               Desktop only (Windows, macOS, Linux): player v0.9.2+, @drincs/roves-cli 0.6+ and @drincs/roves-api 0.11+.
             </p>
-            <div data-intro="2" className="mt-6 flex flex-wrap gap-3">
+            <div data-intro="3" className="mt-7 flex flex-wrap gap-3">
               <Link href={modsGuide} className={frameButtonClass('primary')}>
                 <BookOpen aria-hidden="true" className="size-4" />
                 Read the guide
               </Link>
-              <a href="#workflows" className={frameButtonClass()}>
-                CLI and GUI workflows
-              </a>
             </div>
-          </IntroScope>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/showcase/modding.webp"
-            alt="Roves modding artwork"
-            fetchPriority="high"
-            decoding="async"
-            className="roves-cut roves-frame-media h-auto w-full"
+          </div>
+
+          <HeroArt
+            src="/showcase/modding-hero.webp"
+            alt="A cloaked adventurer assembles a modular sword from interchangeable rune-etched parts in a volcanic workshop"
           />
-        </Frame>
+        </IntroScope>
       </section>
 
-      <Section labelledBy="compare">
-        <SectionHeading id="compare" title="Mods vs official DLC">
+      <Section labelledBy="build">
+        <SectionHeading id="build" title="What people can build">
           Each add-on has an id, a name, a description, a cover image and its own version, and says which versions of
           your game it works with. Your game lists them through roves-api and lets the player turn them on and off.
         </SectionHeading>
-        <Frame className="mt-8 overflow-x-auto p-2 sm:p-4">
-          <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
-            <caption className="sr-only">Differences between mods and official DLC</caption>
-            <thead>
-              <tr className="border-b border-fd-border">
-                <th scope="col" className="p-3 font-medium text-fd-muted-foreground">
-                  <span className="sr-only">Property</span>
-                </th>
-                <th scope="col" className="p-3 font-heading text-lg text-fd-foreground">
-                  Mod
-                </th>
-                <th scope="col" className="p-3 font-heading text-lg text-fd-foreground">
-                  DLC
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {comparison.map((row) => (
-                <tr key={row.label} className="border-b border-fd-border last:border-0">
-                  <th scope="row" className="p-3 font-medium text-fd-foreground">
-                    {row.label}
-                  </th>
-                  <td className="p-3 text-fd-muted-foreground">{row.mod}</td>
-                  <td className="p-3 text-fd-muted-foreground">{row.dlc}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Frame>
-        <ul className="mt-6 grid gap-4 md:grid-cols-3">
-          {abilities.map((item) => (
-            <li key={item.title}>
-              <Frame className="h-full p-6">
-                <span aria-hidden="true" className="text-[var(--roves-edge-alt)]">
-                  {item.icon}
-                </span>
-                <h3 className="mt-3 text-xl text-fd-foreground">{item.title}</h3>
-                <p className="mt-2 text-sm text-fd-muted-foreground">{item.text}</p>
-              </Frame>
-            </li>
-          ))}
-        </ul>
+        <Reveal items=":scope > ul > li">
+          <ul className="mt-10 grid gap-4 md:grid-cols-3">
+            {builds.map((item) => (
+              <li key={item.title}>
+                <Frame className="flex h-full flex-col p-6">
+                  <span aria-hidden="true" className="text-[var(--roves-edge-alt)]">
+                    {item.icon}
+                  </span>
+                  <h3 className="mt-3 text-xl text-fd-foreground">{item.title}</h3>
+                  <p className="roves-status mt-1">{item.who}</p>
+                  <p className="mt-3 text-sm text-fd-muted-foreground">{item.text}</p>
+                  <ul aria-label="Where it happens" className="mt-auto flex flex-wrap gap-1.5 pt-4">
+                    {item.tags.map((tag) => (
+                      <li key={tag}>
+                        <code className="rounded-sm border border-fd-border bg-fd-muted px-1.5 py-0.5 text-xs text-fd-foreground">
+                          {tag}
+                        </code>
+                      </li>
+                    ))}
+                  </ul>
+                </Frame>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </Section>
 
       <Section labelledBy="workflows-title" id="workflows" className="scroll-mt-20">
