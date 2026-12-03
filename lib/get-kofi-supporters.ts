@@ -4,6 +4,12 @@ export interface KofiSupporter {
   icon?: string;
   /** Profile URL, only when it is a valid HTTPS URL. */
   link?: string;
+  /** Coffees bought, from the API's `coffees` field; only when it is a finite non-negative number. */
+  coffees?: number;
+}
+
+function nonNegativeNumber(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
 
 function safeHttpsUrl(value: unknown): string | undefined {
@@ -29,9 +35,14 @@ export async function fetchKofiSupporters(endpoint: string): Promise<KofiSupport
     const supporters: KofiSupporter[] = [];
     for (const entry of list) {
       if (typeof entry !== 'object' || entry === null) continue;
-      const { name, icon, link } = entry as Record<string, unknown>;
+      const { name, icon, link, coffees } = entry as Record<string, unknown>;
       if (typeof name !== 'string' || name.trim() === '') continue;
-      supporters.push({ name: name.trim(), icon: safeHttpsUrl(icon), link: safeHttpsUrl(link) });
+      supporters.push({
+        name: name.trim(),
+        icon: safeHttpsUrl(icon),
+        link: safeHttpsUrl(link),
+        coffees: nonNegativeNumber(coffees),
+      });
     }
     return supporters;
   } catch {

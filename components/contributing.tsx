@@ -10,11 +10,30 @@ const personClass =
   'flex min-w-0 items-center gap-3 rounded-lg border border-fd-border bg-fd-card px-3 py-2 text-sm text-fd-foreground';
 const personLinkClass = `${personClass} transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-fd-ring motion-reduce:transition-none`;
 
-function Person({ href, avatar, name }: { href?: string; avatar: ReactNode; name: string }) {
+function plural(count: number, singular: string, pluralForm: string) {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
+function Person({
+  href,
+  avatar,
+  name,
+  detail,
+}: {
+  href?: string;
+  avatar: ReactNode;
+  name: string;
+  detail?: ReactNode;
+}) {
   const content = (
     <>
       {avatar}
-      <span className="min-w-0 truncate font-medium">{name}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate font-medium">{name}</span>
+        {detail && (
+          <span className="flex items-center gap-1 truncate text-xs text-fd-muted-foreground">{detail}</span>
+        )}
+      </span>
     </>
   );
 
@@ -47,17 +66,6 @@ function Avatar({ src }: { src: string }) {
   );
 }
 
-function PeopleGroup({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h3 id={id} className="text-sm font-medium text-fd-muted-foreground">
-        {title}
-      </h3>
-      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{children}</ul>
-    </section>
-  );
-}
-
 /** Ko-fi support, the contributors of every Roves repository and the Ko-fi supporters, fetched at build time. */
 export async function Contributing() {
   const [contributors, supporters] = await Promise.all([
@@ -82,44 +90,45 @@ export async function Contributing() {
       </Frame>
 
       {(contributors.length > 0 || supporters.length > 0) && (
-        <div className="flex flex-col gap-8">
-          {contributors.length > 0 && (
-            <PeopleGroup id="community-contributors" title="Contributors">
-              {contributors.map((contributor) => (
-                <Person
-                  key={contributor.login}
-                  href={`https://github.com/${contributor.login}`}
-                  name={contributor.login}
-                  avatar={<Avatar src={`${contributor.avatar_url}&s=64`} />}
-                />
-              ))}
-            </PeopleGroup>
-          )}
+        <ul aria-labelledby="community" className="grid content-start gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {contributors.map((contributor) => (
+            <Person
+              key={`github-${contributor.login}`}
+              href={`https://github.com/${contributor.login}`}
+              name={contributor.login}
+              detail={plural(contributor.contributions, 'commit', 'commits')}
+              avatar={<Avatar src={`${contributor.avatar_url}&s=64`} />}
+            />
+          ))}
 
-          {supporters.length > 0 && (
-            <PeopleGroup id="community-supporters" title="Ko-fi supporters">
-              {supporters.map((supporter, index) => (
-                <Person
-                  key={`${index}-${supporter.name}`}
-                  href={supporter.link}
-                  name={supporter.name}
-                  avatar={
-                    supporter.icon ? (
-                      <Avatar src={supporter.icon} />
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fd-muted"
-                      >
-                        <KofiIcon className="h-4 w-auto" />
-                      </span>
-                    )
-                  }
-                />
-              ))}
-            </PeopleGroup>
-          )}
-        </div>
+          {supporters.map((supporter, index) => (
+            <Person
+              key={`kofi-${index}-${supporter.name}`}
+              href={supporter.link}
+              name={supporter.name}
+              detail={
+                supporter.coffees !== undefined && (
+                  <>
+                    <KofiIcon aria-hidden="true" className="h-3 w-auto shrink-0" />
+                    <span className="truncate">{plural(supporter.coffees, 'coffee', 'coffees')}</span>
+                  </>
+                )
+              }
+              avatar={
+                supporter.icon ? (
+                  <Avatar src={supporter.icon} />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fd-muted"
+                  >
+                    <KofiIcon className="h-4 w-auto" />
+                  </span>
+                )
+              }
+            />
+          ))}
+        </ul>
       )}
     </div>
   );
