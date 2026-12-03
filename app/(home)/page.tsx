@@ -254,7 +254,11 @@ export default function HomePage() {
           </div>
         </div>
         <Reveal>
-          <FramedImage src="/showcase/packmaster.webp" alt="Roves Packmaster packaging a web game" />
+          <FramedImage
+            src="/showcase/packmaster.webp"
+            lightSrc="/showcase/packmaster-light.webp"
+            alt="Roves Packmaster's game folder picker"
+          />
         </Reveal>
       </Section>
 

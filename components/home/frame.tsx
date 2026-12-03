@@ -13,34 +13,49 @@ export function Frame({ size = 'default', className = '', ...props }: FrameProps
   return <div className={classes} {...props} />;
 }
 
-/** A screenshot or artwork from public/, framed, with an optional caption. */
+/**
+ * A screenshot or artwork from public/, framed, with an optional caption. With `lightSrc`,
+ * `src` is the dark-theme image and `lightSrc` the light-theme one: both sit in the same frame
+ * and the inactive one is `display: none`, so only the visible image is exposed to assistive tech.
+ */
 export function FramedImage({
   src,
+  lightSrc,
   alt,
   caption,
   priority = false,
   className = '',
 }: {
   src: string;
+  lightSrc?: string;
   alt: string;
   caption?: ReactNode;
   priority?: boolean;
   className?: string;
 }) {
+  const imgProps = {
+    alt,
+    loading: priority ? 'eager' : 'lazy',
+    fetchPriority: priority ? 'high' : undefined,
+    decoding: 'async',
+  } as const;
+  const media = 'roves-cut roves-frame-media h-auto w-full bg-fd-muted';
   return (
     <figure className={className}>
       <Frame className="p-2 sm:p-2.5">
         {/* Plain <img>: the site is a static export with unoptimized images, and the media
             sizes come from public/showcase, so the image keeps its own aspect ratio. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          alt={alt}
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : undefined}
-          decoding="async"
-          className="roves-cut roves-frame-media block h-auto w-full bg-fd-muted"
-        />
+        {lightSrc ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={lightSrc} {...imgProps} className={`${media} block dark:hidden`} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} {...imgProps} className={`${media} hidden dark:block`} />
+          </>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} {...imgProps} className={`${media} block`} />
+        )}
       </Frame>
       {caption && <figcaption className="mt-3 text-center text-sm text-fd-muted-foreground">{caption}</figcaption>}
     </figure>
