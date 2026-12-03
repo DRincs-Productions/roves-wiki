@@ -368,17 +368,21 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section labelledBy="spotlight">
+      <Section labelledBy="community">
+        <Contributing />
+      </Section>
+
+      <Section labelledBy="spotlight" className="pb-24">
         <Frame size="hero" className="grid items-center gap-8 p-8 sm:p-10 md:grid-cols-[auto_minmax(0,1fr)]">
-          <a href={pixiVnUrl} target="_blank" rel="noreferrer noopener" className="mx-auto block w-48 sm:w-56">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/showcase/pixivn-light.png" alt="Pixi'VN" loading="lazy" className="h-auto w-full dark:hidden" />
+          <a href={pixiVnUrl} target="_blank" rel="noreferrer noopener" className="mx-auto block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/showcase/pixivn-dark.png"
+              src="/showcase/pixivn-icon.png"
               alt="Pixi'VN"
+              width={128}
+              height={128}
               loading="lazy"
-              className="hidden h-auto w-full dark:block"
+              className="size-28 rounded-2xl sm:size-32"
             />
           </a>
           <div>
@@ -400,10 +404,6 @@ export default function HomePage() {
             </a>
           </div>
         </Frame>
-      </Section>
-
-      <Section labelledBy="community" className="pb-24">
-        <Contributing />
       </Section>
     </main>
   );
