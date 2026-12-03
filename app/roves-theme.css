@@ -375,7 +375,7 @@
   margin-top: calc(var(--offset) + 0.5rem);
   height: 1.25rem;
   line-height: 1.25rem;
-  font-size: 0.75rem;
+  font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-align: end;

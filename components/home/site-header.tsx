@@ -13,7 +13,7 @@ import { appName } from '@/lib/shared';
 
 /** The three home routes. The docs are reached from the page CTAs, not from this bar. */
 const routes = [
-  { text: 'Roves', href: '/' },
+  { text: 'Home', href: '/' },
   { text: 'Modding', href: '/modding' },
   { text: 'Agents', href: '/agents' },
 ];
@@ -38,13 +38,13 @@ export function SiteHeader() {
   return (
     <MotionConfig reducedMotion="user">
       <header id="nd-nav" className="roves-header sticky top-0 z-40">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:h-14 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:px-6">
+        <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:h-14 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:px-6 lg:px-8">
           <Link
             href="/"
             className="roves-header__brand inline-flex h-12 items-center gap-2 justify-self-start sm:h-auto"
             aria-label={`${appName} home`}
           >
-            <Image src={LogoImg} alt="" width={30} height={30} priority className="size-7.5" />
+            <Image src={LogoImg} alt="" width={34} height={34} priority className="size-8.5" />
             <span aria-hidden="true" className="roves-wordmark text-2xl">
               {appName}
             </span>

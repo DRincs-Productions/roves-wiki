@@ -169,7 +169,8 @@ export default function HomePage() {
   return (
     // The landing page is wider than the other home routes: the hero up to 90rem (1440px), the
     // other sections up to 80rem (1280px) through Section's custom properties, with 2rem
-    // gutters from lg. Phones keep the default 1.5rem gutters; the header is unchanged.
+    // gutters from lg. Phones keep the default 1.5rem gutters; the shared header (SiteHeader)
+    // matches the hero's 90rem width and 2rem lg gutters.
     <main className="flex flex-1 flex-col [--roves-section-max:80rem] lg:[--roves-section-gutter:2rem]">
       {/* Hero: an open editorial layout. Copy, downloads and the docs CTAs sit on the page
           itself (no frame around them); the artwork is its own composition on the right, and
@@ -214,6 +215,10 @@ export default function HomePage() {
                 <BookOpen aria-hidden="true" className="size-4" />
                 Read the docs
               </Link>
+              <Link href="/docs/action" className={frameButtonClass()}>
+                <Workflow aria-hidden="true" className="size-4" />
+                GitHub Action
+              </Link>
             </div>
           </div>
 
@@ -244,10 +249,6 @@ export default function HomePage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/docs/packmaster" className={frameButtonClass('primary')}>
               Packmaster guide <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-            <Link href="/docs/action" className={frameButtonClass()}>
-              <Workflow aria-hidden="true" className="size-4" />
-              GitHub Action
             </Link>
           </div>
         </div>
@@ -301,7 +302,6 @@ export default function HomePage() {
           <FramedImage
             src="/showcase/game.webp"
             alt="Pixel-art adventurer overlooking a volcanic valley"
-            caption="Illustrative game concept"
           />
         </Reveal>
       </Section>
@@ -368,11 +368,14 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section labelledBy="community">
+      {/* Community and the Pixi'VN spotlight read as one block: their facing paddings add up
+          to 2rem on phones and 2.5rem from sm. The `!` overrides are needed because Section's
+          own `py-16 sm:py-20` would otherwise win at sm and above. */}
+      <Section labelledBy="community" className="pb-4! sm:pb-5!">
         <Contributing />
       </Section>
 
-      <Section labelledBy="spotlight" className="pb-24">
+      <Section labelledBy="spotlight" className="pt-4! pb-24! sm:pt-5!">
         <Frame size="hero" className="grid items-center gap-8 p-8 sm:p-10 md:grid-cols-[auto_minmax(0,1fr)]">
           <a href={pixiVnUrl} target="_blank" rel="noreferrer noopener" className="mx-auto block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
