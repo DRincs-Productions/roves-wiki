@@ -94,12 +94,16 @@ export function SectionHeading({
   );
 }
 
-/** A home page section with consistent width and spacing, labelled by its heading. */
+/**
+ * A home page section with consistent width and spacing, labelled by its heading. A page can
+ * widen its sections by setting `--roves-section-max` and `--roves-section-gutter` on an
+ * ancestor; without them the section keeps the default `max-w-6xl` and `px-6`.
+ */
 export function Section({ labelledBy, className = '', ...props }: ComponentProps<'section'> & { labelledBy: string }) {
   return (
     <section
       aria-labelledby={labelledBy}
-      className={`mx-auto w-full max-w-6xl px-6 py-16 sm:py-20 ${className}`}
+      className={`mx-auto w-full max-w-[var(--roves-section-max,72rem)] px-[var(--roves-section-gutter,1.5rem)] py-16 sm:py-20 ${className}`}
       {...props}
     />
   );

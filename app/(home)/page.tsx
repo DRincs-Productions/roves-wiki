@@ -167,13 +167,20 @@ function StackPanel({ title, href, children }: { title: string; href: string; ch
 
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col">
+    // The landing page is wider than the other home routes: the hero up to 90rem (1440px), the
+    // other sections up to 80rem (1280px) through Section's custom properties, with 2rem
+    // gutters from lg. Phones keep the default 1.5rem gutters; the header is unchanged.
+    <main className="flex flex-1 flex-col [--roves-section-max:80rem] lg:[--roves-section-gutter:2rem]">
       {/* Hero: an open editorial layout. Copy, downloads and the docs CTAs sit on the page
           itself (no frame around them); the artwork is its own composition on the right, and
-          below lg it follows the copy so the downloads stay near the top on a phone.
+          below lg it follows the copy so the downloads stay near the top on a phone. On wide
+          screens the artwork takes the extra width while the copy keeps its max-w-xl measure.
           data-intro steps follow the reading order (see IntroScope). */}
-      <section aria-labelledby="hero-title" className="mx-auto w-full max-w-6xl px-6 pt-8 pb-10 sm:pt-14 lg:pt-20">
-        <IntroScope className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <section
+        aria-labelledby="hero-title"
+        className="mx-auto w-full max-w-[90rem] px-6 pt-8 pb-10 sm:pt-14 lg:px-8 lg:pt-20"
+      >
+        <IntroScope className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] xl:gap-x-20">
           <div className="min-w-0">
             <p data-intro="0" className="roves-wordmark text-6xl sm:text-7xl lg:text-8xl">
               Roves
