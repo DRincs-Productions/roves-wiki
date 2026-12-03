@@ -52,6 +52,11 @@ your project icon and zip the result.
   the running game by accident. Routers that use the History API or URL fragments work
   normally.
 - **External links** open in the system browser, not inside the game window.
+- **Page dialogs** (from the release after v0.9.3): `alert`, `confirm`, `prompt`,
+  `beforeunload` and file choosers (`<input type="file">`, `showOpenFilePicker`,
+  `showSaveFilePicker`, `showDirectoryPicker`) open as the system's own dialogs over the
+  game window. Up to v0.9.3 they are cancelled at once (`confirm` returns `false`,
+  `prompt` returns `null`, a file input picks nothing).
 - **A startup screen** with the Roves logo and wordmark stays up until your game has loaded
   and painted its first frame, so players never see a blank white or black window. Input
   reaches the game from that moment.
@@ -87,6 +92,8 @@ mixed with new ones.
 
 - Controller (gamepad) input and IME composition (typing Chinese, Japanese, Korean and
   similar languages) are not supported yet.
+- `prompt()` shows no text field yet: OK returns its default value. File choosers do not
+  apply the input's `accept` types yet.
 - The macOS app and the Windows `play.exe` are not code-signed or notarized. Signing them
   is part of your own release process.
 
@@ -270,6 +277,7 @@ instructions.
 | Tool | What it does |
 | --- | --- |
 | `get_state` | Origin, URL, title, load and startup state, whether input is ready, window size, frame and input counters, and the last 50 console lines. It runs no page script. |
+| `get_processes` | The game's processes (browser, GPU, renderers, utilities, workers) with CPU, memory and GPU memory, like Chrome's task manager. CPU is empty on the first call; call it twice a few seconds apart. |
 | `evaluate_script` | Runs synchronous JavaScript in the page (up to 16 KiB) and returns a JSON result (up to 64 KiB). Promises are refused. The page's CSP still applies. It can change the game state. |
 | `click` | Left click at a window point, in CSS pixels at zoom 1. |
 | `press_key` | Presses and releases one key: arrows, Enter, Escape, Space, Tab, Backspace, Delete, Home, End, PageUp, PageDown. |

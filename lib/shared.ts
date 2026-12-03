@@ -1,5 +1,7 @@
 export const appName = "Roves";
-export const tagline = "A Servo-based native shell for web-built games — any framework, Vite.js included.";
+export const productTitle = "Roves - Cross-Platform Shell for Web Games";
+export const tagline =
+  "Turn a built web game — any framework, Vite included — into a native desktop app for Windows, macOS and Linux, running on Chromium through CEF.";
 
 export const gitConfig = {
   user: "DRincs-Productions",
@@ -11,6 +13,26 @@ export const rovesApiRepoUrl = `https://github.com/${gitConfig.user}/roves-api`;
 export const rovesActionRepoUrl = `https://github.com/${gitConfig.user}/roves-action`;
 export const rovesWikiRepoUrl = `https://github.com/${gitConfig.user}/roves-wiki`;
 export const servoWikiUrl = "https://servo.org";
+export const rovesCliNpmUrl = "https://www.npmjs.com/package/@drincs/roves-cli";
+
+// Status badges shown under the home page cover, in this order (same as the root README).
+export const homeBadges = [
+  {
+    href: `${githubUrl}/releases/latest`,
+    src: `https://img.shields.io/github/v/release/${gitConfig.user}/${gitConfig.repo}?label=Roves`,
+    alt: "Latest stable Roves release",
+  },
+  {
+    href: rovesCliNpmUrl,
+    src: "https://img.shields.io/npm/v/@drincs/roves-cli?label=CLI",
+    alt: "@drincs/roves-cli version on npm",
+  },
+  {
+    href: "https://discord.gg/E95FZWakzp",
+    src: "https://img.shields.io/discord/1263071210011496501?color=7289da&label=discord",
+    alt: "Discord",
+  },
+];
 
 // Shared across all DRincs-Productions projects (pixi-vn included) — one Discord
 // server and one Ko-fi page, not a Roves-specific one.
