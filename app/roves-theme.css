@@ -148,39 +148,6 @@
   --s: 0.25rem;
 }
 
-/* ---- Art panel (mascot / hero images) ------------------------------------------------- */
-
-.roves-art {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 50% 55%, var(--roves-glow), var(--roves-art-mid) 61%, transparent);
-}
-
-/* Twin diamond outline behind the mascot, as in Packmaster's source screen. */
-.roves-art::before,
-.roves-art::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 50% auto auto 50%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  rotate: 45deg;
-  pointer-events: none;
-}
-.roves-art::before {
-  height: min(62%, 17rem);
-  border: 1px solid color-mix(in oklab, var(--color-fd-primary) 45%, transparent);
-}
-.roves-art::after {
-  height: min(46%, 12.5rem);
-  border: 1px solid color-mix(in oklab, var(--color-fd-foreground) 16%, transparent);
-}
-.roves-art img {
-  filter: drop-shadow(0 16px 18px var(--roves-shadow));
-}
-
 /* ---- Typography helpers ---------------------------------------------------------------- */
 
 .roves-wordmark {
@@ -201,20 +168,207 @@
   color: var(--roves-edge);
 }
 
-/* ---- Motion ---------------------------------------------------------------------------- */
+/* ---- Home header ---------------------------------------------------------------------- */
 
-@keyframes roves-rise {
-  from {
-    opacity: 0;
-    translate: 0 12px;
+/* Cream bar with a dark route capsule in light mode; the inverse in dark mode. A lit hairline
+   along the bottom ties it to the frames' illuminated edge. */
+.roves-header {
+  --roves-nav-bg: #2b1a14;
+  --roves-nav-fg: #e9d8cb;
+  --roves-nav-fg-hover: #fffaf5;
+  --roves-nav-active-fg: #fffaf5;
+  background: color-mix(in oklab, var(--color-fd-background) 88%, transparent);
+  backdrop-filter: blur(14px);
+}
+.dark .roves-header {
+  --roves-nav-bg: #f3e4d8;
+  --roves-nav-fg: #4a3329;
+  --roves-nav-fg-hover: #170f0d;
+  --roves-nav-active-fg: #21100d;
+}
+.roves-header::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--roves-edge) 22%,
+    var(--roves-edge-alt) 50%,
+    var(--roves-edge) 78%,
+    transparent
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.roves-header__brand:focus-visible,
+.roves-header__icon:focus-visible {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 2px;
+}
+
+/* In the components layer so responsive utilities on the same element (lg:hidden on the
+   More trigger) can override its display; unlayered CSS would beat every Tailwind utility. */
+@layer components {
+  .roves-header__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.375rem;
+    color: var(--color-fd-muted-foreground);
+    transition: color 150ms ease-out, background-color 150ms ease-out;
+  }
+  .roves-header__icon:hover {
+    color: var(--color-fd-accent-foreground);
+    background: var(--color-fd-accent);
+  }
+  .roves-header__icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 }
 
-/* Entrance for hero content; children stagger through --i (0, 1, 2...). */
-.roves-rise {
-  animation: roves-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms);
+/* Compact angular capsule for the three routes. The cut corners match the frames; links keep
+   their focus ring inside the clip with a negative offset. */
+.roves-nav {
+  --c: 0.6rem;
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  background: var(--roves-nav-bg);
+  clip-path: polygon(
+    var(--c) 0,
+    100% 0,
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    0 100%,
+    0 var(--c)
+  );
 }
+.roves-nav__link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--roves-nav-fg);
+  transition: color 150ms ease-out;
+}
+.roves-nav__link:hover {
+  color: var(--roves-nav-fg-hover);
+}
+.roves-nav__link[aria-current='page'] {
+  color: var(--roves-nav-active-fg);
+  font-weight: 600;
+}
+.roves-nav__link:focus-visible {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: -3px;
+}
+/* Active marker: a lit chamfered chip under the current route (animated by Motion). */
+.roves-nav__marker {
+  --c: 0.45rem;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, var(--roves-edge), color-mix(in oklab, var(--roves-edge-alt) 65%, var(--roves-edge)));
+  clip-path: polygon(
+    var(--c) 0,
+    100% 0,
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    0 100%,
+    0 var(--c)
+  );
+}
+
+/* ---- Landing hero artwork --------------------------------------------------------------- */
+
+/* Art-only composition: the clipped artwork over an offset lit plate, with a hatched corner.
+   It never encloses the hero copy. The right padding and the caption margin leave room for
+   the plate, so nothing overflows the column. */
+.roves-hero-art {
+  --c: clamp(1.75rem, 4.5vw, 3.25rem);
+  --s: 0.75rem;
+  --offset: clamp(0.6rem, 1.4vw, 1rem);
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: 0 var(--offset) 0 0;
+}
+.roves-hero-art::before,
+.roves-hero-art::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Offset plate in the frame gradient. */
+.roves-hero-art::before {
+  /* Ends --offset below the artwork: caption margin (--offset + 0.5rem) + height (1.25rem). */
+  inset: var(--offset) 0 1.75rem var(--offset);
+  background: linear-gradient(135deg, var(--roves-edge), var(--roves-edge-alt));
+  opacity: 0.85;
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--s)) 0,
+    100% var(--s),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--s) 100%,
+    0 calc(100% - var(--s)),
+    0 var(--c)
+  );
+}
+/* Hatched corner peeking out above the top-left cut. */
+.roves-hero-art::after {
+  top: calc(-1 * var(--offset));
+  left: calc(-1 * var(--offset));
+  width: calc(var(--c) * 2.2);
+  aspect-ratio: 1;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--roves-edge) 55%, transparent) 0 1.5px,
+    transparent 1.5px 7px
+  );
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.roves-hero-art__media {
+  overflow: hidden;
+  background: var(--color-fd-muted);
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--s)) 0,
+    100% var(--s),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--s) 100%,
+    0 calc(100% - var(--s)),
+    0 var(--c)
+  );
+}
+.roves-hero-art__caption {
+  margin-top: calc(var(--offset) + 0.5rem);
+  height: 1.25rem;
+  line-height: 1.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: end;
+  color: var(--color-fd-muted-foreground);
+}
+
+/* ---- Motion ---------------------------------------------------------------------------- */
+
+/* The hero intro is run by Motion after hydration (components/home/motion.tsx); the server
+   HTML is never hidden by CSS. */
 
 /* Press feedback: interactive frames settle 1px while held. */
 .roves-frame--interactive:active {
@@ -223,14 +377,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .roves-rise {
-    animation: none;
-  }
   .roves-frame,
-  .roves-frame::before {
+  .roves-frame::before,
+  .roves-header__icon,
+  .roves-nav__link {
     transition: none;
   }
   .roves-frame--interactive:active {
     translate: none;
+  }
+}
+
+/* Content waiting for a scroll reveal is always printed. */
+@media print {
+  [data-reveal],
+  [data-reveal] * {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

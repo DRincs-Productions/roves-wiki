@@ -13,7 +13,8 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import type { CSSProperties, ReactNode } from 'react';
+import Image from 'next/image';
+import type { ReactNode } from 'react';
 import {
   type SimpleIcon,
   siAndroid,
@@ -29,8 +30,10 @@ import {
 } from 'simple-icons';
 import { Contributing } from '@/components/contributing';
 import { BrandIcon } from '@/components/home/brand-icon';
+import LogoImg from '@/app/icon.png';
 import { CopyCommand } from '@/components/home/copy-command';
 import { Frame, FramedImage, Section, SectionHeading, frameButtonClass } from '@/components/home/frame';
+import { IntroScope, Reveal } from '@/components/home/motion';
 import { type StackTab, StackTabs } from '@/components/home/stack-tabs';
 import { PlatformDownloadButton } from '@/components/platform-download-button';
 import { productTitle, tagline } from '@/lib/shared';
@@ -183,9 +186,6 @@ const stackTabs: StackTab[] = [
   },
 ];
 
-/** Stagger index for the hero's entrance animation (see .roves-rise). */
-const rise = (i: number) => ({ '--i': i }) as CSSProperties;
-
 function StackPanel({ title, href, children }: { title: string; href: string; children: ReactNode }) {
   return (
     <>
@@ -206,34 +206,37 @@ function StackPanel({ title, href, children }: { title: string; href: string; ch
 export default function HomePage() {
   return (
     <main className="flex flex-1 flex-col">
-      {/* Hero: copy and downloads on the left, the mascot on the right. Below md the copy
-          column becomes display:contents so the mascot sits beside the wordmark, cropped
-          small, and the downloads stay above the fold on a phone. */}
-      <section aria-labelledby="hero-title" className="mx-auto w-full max-w-6xl px-6 pt-6 pb-8 sm:pt-14">
-        <Frame
-          size="hero"
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 p-5 sm:p-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-8 lg:p-12"
-        >
-          <div className="contents md:flex md:min-w-0 md:flex-col md:items-start">
-            <p className="roves-wordmark roves-rise text-5xl sm:text-7xl" style={rise(0)}>
-              Roves
-            </p>
+      {/* Hero: an open editorial layout. Copy, downloads and the docs CTAs sit on the page
+          itself (no frame around them); the artwork is its own composition on the right, and
+          below lg it follows the copy so the downloads stay near the top on a phone.
+          data-intro steps follow the reading order (see IntroScope). */}
+      <section aria-labelledby="hero-title" className="mx-auto w-full max-w-6xl px-6 pt-8 pb-10 sm:pt-14 lg:pt-20">
+        <IntroScope className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+          <div className="min-w-0">
+            <div data-intro="0" className="flex items-center gap-3 sm:gap-4">
+              <Image
+                src={LogoImg}
+                alt=""
+                width={72}
+                height={72}
+                priority
+                className="size-12 shrink-0 sm:size-16 lg:size-[4.5rem]"
+              />
+              <p className="roves-wordmark text-6xl sm:text-7xl lg:text-8xl">Roves</p>
+            </div>
             <h1
               id="hero-title"
-              className="roves-rise col-span-2 mt-3 text-2xl text-fd-foreground sm:mt-4 sm:text-4xl lg:text-5xl"
-              style={rise(1)}
+              data-intro="1"
+              className="mt-5 max-w-xl text-3xl text-fd-foreground sm:mt-6 sm:text-4xl lg:text-5xl"
             >
               Cross-Platform Shell for Web Games
             </h1>
-            <p
-              className="roves-rise col-span-2 mt-3 max-w-xl text-base text-fd-muted-foreground sm:mt-4 sm:text-lg"
-              style={rise(2)}
-            >
+            <p data-intro="1" className="mt-4 max-w-xl text-base text-fd-muted-foreground sm:text-lg">
               Distribute your web game as a native desktop app for Windows, macOS and Linux. Roves embeds Chromium
               through CEF, built in Rust with SDL3 and wgpu, and is tuned for games.
             </p>
 
-            <div className="roves-rise col-span-2 mt-5 w-full min-w-0 sm:mt-7" style={rise(3)}>
+            <div data-intro="2" className="mt-7 min-w-0 sm:mt-8">
               <p className="text-sm font-medium text-fd-foreground">Download Packmaster, the desktop GUI</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 {(['windows', 'macos', 'linux'] as const).map((platform) => (
@@ -244,32 +247,35 @@ export default function HomePage() {
               <div className="mt-3 max-w-md min-w-0">
                 <CopyCommand command={cliInstall} label="Install the Roves CLI" />
               </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/docs" className={frameButtonClass()}>
-                  <BookOpen aria-hidden="true" className="size-4" />
-                  Read the docs
-                </Link>
-                <Link href="/docs/action" className={frameButtonClass()}>
-                  <Workflow aria-hidden="true" className="size-4" />
-                  GitHub Action
-                </Link>
-              </div>
+            </div>
+            <div data-intro="3" className="mt-6 flex flex-wrap gap-3">
+              <Link href="/docs" className={frameButtonClass()}>
+                <BookOpen aria-hidden="true" className="size-4" />
+                Read the docs
+              </Link>
+              <Link href="/docs/action" className={frameButtonClass()}>
+                <Workflow aria-hidden="true" className="size-4" />
+                GitHub Action
+              </Link>
             </div>
           </div>
 
-          <div className="roves-art roves-cut col-start-2 row-start-1 aspect-square w-24 [--c:1rem] [--s:0.375rem] sm:w-32 md:aspect-[4/3] md:w-full md:[--c:2rem] md:[--s:0.75rem]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/showcase/mascot.webp"
-              alt="The Roves mascot"
-              fetchPriority="high"
-              decoding="async"
-              width={1000}
-              height={750}
-              className="absolute inset-0 m-auto size-full scale-125 object-cover object-[50%_35%] md:h-auto md:w-[94%] md:scale-100 md:object-contain"
-            />
-          </div>
-        </Frame>
+          <figure data-intro="2" className="roves-hero-art">
+            <div className="roves-hero-art__media">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/showcase/hero-game.webp"
+                alt="A cloaked traveler leaps between basalt platforms in a volcanic gorge"
+                fetchPriority="high"
+                decoding="async"
+                width={1280}
+                height={720}
+                className="block aspect-video h-auto w-full object-cover"
+              />
+            </div>
+            <figcaption className="roves-hero-art__caption">Illustrative game artwork</figcaption>
+          </figure>
+        </IntroScope>
       </section>
 
       <Section labelledBy="ships">
@@ -277,19 +283,21 @@ export default function HomePage() {
           Roves provides prebuilt desktop shells. Build your game as you already do, then package it with Packmaster,
           the CLI or GitHub Actions.
         </p>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {ships.map((item) => (
-            <li key={item.title}>
-              <Frame className="h-full p-6">
-                <span aria-hidden="true" className="text-[var(--roves-edge-alt)]">
-                  {item.icon}
-                </span>
-                <h3 className="mt-3 text-xl text-fd-foreground">{item.title}</h3>
-                <p className="mt-2 text-sm text-fd-muted-foreground">{item.text}</p>
-              </Frame>
-            </li>
-          ))}
-        </ul>
+        <Reveal items=":scope > ul > li">
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {ships.map((item) => (
+              <li key={item.title}>
+                <Frame className="h-full p-6">
+                  <span aria-hidden="true" className="text-[var(--roves-edge-alt)]">
+                    {item.icon}
+                  </span>
+                  <h3 className="mt-3 text-xl text-fd-foreground">{item.title}</h3>
+                  <p className="mt-2 text-sm text-fd-muted-foreground">{item.text}</p>
+                </Frame>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </Section>
 
       <Section labelledBy="gui" className="grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -307,16 +315,19 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <FramedImage src="/showcase/packmaster.webp" alt="Roves Packmaster packaging a web game" />
+        <Reveal>
+          <FramedImage src="/showcase/packmaster.webp" alt="Roves Packmaster packaging a web game" />
+        </Reveal>
       </Section>
 
       <Section labelledBy="tools" className="grid items-center gap-10 lg:grid-cols-2">
-        <FramedImage
-          src="/showcase/game.webp"
-          alt="Pixel-art adventurer overlooking a volcanic valley"
-          caption="Illustrative game concept"
-          className="lg:order-2"
-        />
+        <Reveal className="lg:order-2">
+          <FramedImage
+            src="/showcase/game.webp"
+            alt="Pixel-art adventurer overlooking a volcanic valley"
+            caption="Illustrative game concept"
+          />
+        </Reveal>
         <div>
           <SectionHeading id="tools" title="Works with the tools you use">
             Use your preferred web game engine or rendering library. You can also use a framework like React for menus,
@@ -356,53 +367,55 @@ export default function HomePage() {
 
       <Section labelledBy="platforms">
         <SectionHeading id="platforms" title="Desktop today, more to come" />
-        <ul className="mt-10 grid gap-4 lg:grid-cols-3">
-          {platforms.map((platform) => (
-            <li key={platform.title}>
-              <Frame className="flex h-full flex-col p-2.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={platform.image}
-                  alt=""
-                  width={720}
-                  height={480}
-                  loading="lazy"
-                  decoding="async"
-                  className="roves-cut roves-frame-media aspect-[3/2] h-auto w-full object-cover"
-                />
-                <div className="flex flex-1 flex-col px-3.5 pt-4 pb-3.5">
-                  <h3 className="flex items-center gap-2 text-2xl text-fd-foreground">
-                    <span aria-hidden="true" className="text-[var(--roves-edge-alt)]">
-                      {platform.icon}
-                    </span>
-                    {platform.title}
-                  </h3>
-                  <p className="roves-status mt-1">{platform.status}</p>
-                  <p className="mt-3 text-sm text-fd-muted-foreground">{platform.text}</p>
-                  {platform.rows.length > 0 && (
-                    <dl className="mt-4 grid gap-2 text-sm">
-                      {platform.rows.map((row) => (
-                        <div key={row.name} className="flex items-center gap-2 border-t border-fd-border pt-2">
-                          {row.icon && (
-                            <BrandIcon icon={row.icon} className="size-4 shrink-0 text-fd-muted-foreground" />
-                          )}
-                          <dt className="font-medium text-fd-foreground">{row.name}</dt>
-                          <dd className="ms-auto text-end text-fd-muted-foreground">{row.detail}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                  <Link
-                    href={platform.href}
-                    className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium text-fd-primary hover:underline"
-                  >
-                    {platform.title} docs <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
-                </div>
-              </Frame>
-            </li>
-          ))}
-        </ul>
+        <Reveal items=":scope > ul > li">
+          <ul className="mt-10 grid gap-4 lg:grid-cols-3">
+            {platforms.map((platform) => (
+              <li key={platform.title}>
+                <Frame className="flex h-full flex-col p-2.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={platform.image}
+                    alt=""
+                    width={720}
+                    height={480}
+                    loading="lazy"
+                    decoding="async"
+                    className="roves-cut roves-frame-media aspect-[3/2] h-auto w-full object-cover"
+                  />
+                  <div className="flex flex-1 flex-col px-3.5 pt-4 pb-3.5">
+                    <h3 className="flex items-center gap-2 text-2xl text-fd-foreground">
+                      <span aria-hidden="true" className="text-[var(--roves-edge-alt)]">
+                        {platform.icon}
+                      </span>
+                      {platform.title}
+                    </h3>
+                    <p className="roves-status mt-1">{platform.status}</p>
+                    <p className="mt-3 text-sm text-fd-muted-foreground">{platform.text}</p>
+                    {platform.rows.length > 0 && (
+                      <dl className="mt-4 grid gap-2 text-sm">
+                        {platform.rows.map((row) => (
+                          <div key={row.name} className="flex items-center gap-2 border-t border-fd-border pt-2">
+                            {row.icon && (
+                              <BrandIcon icon={row.icon} className="size-4 shrink-0 text-fd-muted-foreground" />
+                            )}
+                            <dt className="font-medium text-fd-foreground">{row.name}</dt>
+                            <dd className="ms-auto text-end text-fd-muted-foreground">{row.detail}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    <Link
+                      href={platform.href}
+                      className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium text-fd-primary hover:underline"
+                    >
+                      {platform.title} docs <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                  </div>
+                </Frame>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </Section>
 
       <Section labelledBy="stack">

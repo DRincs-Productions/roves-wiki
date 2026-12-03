@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, Code2, FileStack, MousePointerClick, PackageCheck
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CopyCommand } from '@/components/home/copy-command';
+import { IntroScope } from '@/components/home/motion';
 import { Frame, FramedImage, Section, SectionHeading, frameButtonClass } from '@/components/home/frame';
 
 export const metadata: Metadata = {
@@ -83,19 +84,19 @@ export default function ModdingPage() {
     <main className="flex flex-1 flex-col">
       <section aria-labelledby="modding-title" className="mx-auto w-full max-w-6xl px-6 pt-10 pb-8 sm:pt-14">
         <Frame size="hero" className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 p-6 sm:p-10 md:grid-cols-2 lg:p-12">
-          <div className="min-w-0">
-            <h1 id="modding-title" className="roves-rise text-4xl text-fd-foreground sm:text-5xl">
+          <IntroScope className="min-w-0">
+            <h1 id="modding-title" data-intro="0" className="text-4xl text-fd-foreground sm:text-5xl">
               Mods and official DLC
             </h1>
-            <p className="roves-rise mt-4 text-lg text-fd-muted-foreground">
+            <p data-intro="1" className="mt-4 text-lg text-fd-muted-foreground">
               Roves lets you create community mods and official DLC for your game. Use the Roves CLI or Packmaster to
               scaffold, test and package add-ons. Mods can add or override game content, and you can bundle official DLC
               with your game.
             </p>
-            <p className="roves-rise mt-3 text-sm text-fd-muted-foreground">
+            <p data-intro="1" className="mt-3 text-sm text-fd-muted-foreground">
               Desktop only (Windows, macOS, Linux): player v0.9.2+, @drincs/roves-cli 0.6+ and @drincs/roves-api 0.11+.
             </p>
-            <div className="roves-rise mt-6 flex flex-wrap gap-3">
+            <div data-intro="2" className="mt-6 flex flex-wrap gap-3">
               <Link href={modsGuide} className={frameButtonClass('primary')}>
                 <BookOpen aria-hidden="true" className="size-4" />
                 Read the guide
@@ -104,7 +105,7 @@ export default function ModdingPage() {
                 CLI and GUI workflows
               </a>
             </div>
-          </div>
+          </IntroScope>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/showcase/modding.webp"

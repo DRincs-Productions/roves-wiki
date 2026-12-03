@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import { siClaude } from 'simple-icons';
 import { BrandIcon } from '@/components/home/brand-icon';
 import { CopyCommand } from '@/components/home/copy-command';
+import { IntroScope } from '@/components/home/motion';
 import { Frame, Section, SectionHeading, frameButtonClass } from '@/components/home/frame';
 
 export const metadata: Metadata = {
@@ -112,16 +113,16 @@ export default function AgentsPage() {
     <main className="flex flex-1 flex-col">
       <section aria-labelledby="agents-title" className="mx-auto w-full max-w-6xl px-6 pt-10 pb-8 sm:pt-14">
         <Frame size="hero" className="grid grid-cols-[minmax(0,1fr)] gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:p-12">
-          <div className="min-w-0">
-            <h1 id="agents-title" className="roves-rise text-4xl text-fd-foreground sm:text-5xl">
+          <IntroScope className="min-w-0">
+            <h1 id="agents-title" data-intro="0" className="text-4xl text-fd-foreground sm:text-5xl">
               Let an AI agent playtest your game
             </h1>
-            <p className="roves-rise mt-4 text-lg text-fd-muted-foreground">
+            <p data-intro="1" className="mt-4 text-lg text-fd-muted-foreground">
               Enable the optional MCP bridge to let an AI agent playtest your Roves game locally. Like a browser
               automation tool, it can see the game through screenshots, inspect its interface, and interact directly by
               clicking, pressing keys, and typing.
             </p>
-            <div className="roves-rise mt-6 flex flex-wrap gap-3">
+            <div data-intro="2" className="mt-6 flex flex-wrap gap-3">
               <Link href="/docs/mcp-diagnostics" className={frameButtonClass('primary')}>
                 <BookOpen aria-hidden="true" className="size-4" />
                 AI playtesting guide
@@ -130,7 +131,7 @@ export default function AgentsPage() {
                 Agent Skills
               </a>
             </div>
-          </div>
+          </IntroScope>
           <div className="flex min-w-0 flex-col justify-center gap-4">
             <p className="text-sm font-medium text-fd-foreground">Install the CLI globally</p>
             <CopyCommand command="npm install -g @drincs/roves-cli" label="Install the Roves CLI" />
