@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
+@import './roves-theme.css';
 
 /* Roves brand palette — extracted directly from icon.svg's fill colors:
    Primary  : red   rgb(242,14,13)  -> hsl(0, 90%, 50%)
@@ -13,27 +14,45 @@
   --font-heading: var(--font-display), var(--font-body), sans-serif;
 }
 
-/* Light mode overrides */
+/* Fumadocs surfaces, matched to Roves Packmaster's palette (roves-packmaster/src/index.css):
+   warm cream in light mode, near-black warm brown with cream text in dark mode. Only the
+   color tokens change; Fumadocs' own layout and components are untouched. */
 @theme {
-  --color-fd-primary: hsl(0, 85%, 45%);
-  --color-fd-primary-foreground: hsl(0, 0%, 98%);
-  --color-fd-ring: hsl(0, 85%, 45%);
-  --color-fd-border: hsla(20, 50%, 78%, 0.5);
-  --color-fd-accent: hsla(20, 60%, 90%, 0.6);
-  --color-fd-accent-foreground: hsl(20, 3%, 15%);
-  --color-fd-muted: hsl(20, 40%, 96%);
-  --color-fd-muted-foreground: hsl(20, 3%, 40%);
+  --color-fd-background: #f8f1ea;
+  --color-fd-foreground: #2b1a14;
+  --color-fd-card: #fffaf5;
+  --color-fd-card-foreground: #2b1a14;
+  --color-fd-popover: #fffaf5;
+  --color-fd-popover-foreground: #2b1a14;
+  --color-fd-secondary: #efe2d7;
+  --color-fd-secondary-foreground: #2b1a14;
+  --color-fd-primary: #b8382c;
+  --color-fd-primary-foreground: #fffaf5;
+  --color-fd-ring: #c4493b;
+  --color-fd-border: #e2cfc1;
+  --color-fd-accent: #e8d6c8;
+  --color-fd-accent-foreground: #2b1a14;
+  --color-fd-muted: #f1e6dc;
+  --color-fd-muted-foreground: #6e5345;
 }
 
 .dark {
-  --color-fd-primary: hsl(0, 90%, 68%);
-  --color-fd-primary-foreground: hsl(0, 70%, 10%);
-  --color-fd-ring: hsl(0, 90%, 68%);
-  --color-fd-border: hsla(20, 50%, 40%, 0.25);
-  --color-fd-accent: hsl(20, 30%, 16%);
-  --color-fd-accent-foreground: hsl(20, 3%, 88%);
-  --color-fd-muted: hsl(20, 20%, 10%);
-  --color-fd-muted-foreground: hsl(20, 3%, 62%);
+  --color-fd-background: #151110;
+  --color-fd-foreground: #fff3e8;
+  --color-fd-card: #201917;
+  --color-fd-card-foreground: #fff3e8;
+  --color-fd-popover: #2a201c;
+  --color-fd-popover-foreground: #fff3e8;
+  --color-fd-secondary: #362821;
+  --color-fd-secondary-foreground: #fff3e8;
+  --color-fd-primary: #ff685b;
+  --color-fd-primary-foreground: #21100d;
+  --color-fd-ring: #ff9a85;
+  --color-fd-border: #47362e;
+  --color-fd-accent: #473027;
+  --color-fd-accent-foreground: #fff3e8;
+  --color-fd-muted: #2b211d;
+  --color-fd-muted-foreground: #c6afa2;
 }
 
 /* Heading font */
@@ -83,18 +102,4 @@ html {
 
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
-}
-
-@keyframes roves-float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@theme {
-  --animate-roves-float: roves-float 3s ease-in-out infinite;
 }

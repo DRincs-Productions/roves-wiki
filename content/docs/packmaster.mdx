@@ -40,7 +40,7 @@ there, and rejects a folder that still has its own `package.json` (a project's s
 not its built output — Vite ships an `index.html` at the source root too, so that check
 alone can't tell the two apart).
 
-![Packmaster's build output picker](/packmaster.png)
+![Packmaster's game folder picker](/showcase/packmaster.webp)
 
 ## 2. Configure your release
 
@@ -157,7 +157,7 @@ device/simulator** — verify a build yourself before relying on it for a real r
 
 </Accordions>
 
-![Packmaster's release info and portable platform pickers](/packmaster2.png)
+![Packmaster's release configuration](/showcase/packmaster-config.webp)
 
 **Mods and DLC:** the advanced settings also have **Allow mods**, the official DLC to ship
 next to your game and your game's project folder. The **Mods & DLC** switch at the top opens a
@@ -177,7 +177,7 @@ On Linux, players who extract the zip as a normal user may need to re-enable Chr
 sandbox helper once; see
 <DynamicLink href="/docs/player#linux-sandbox">Linux sandbox</DynamicLink>.
 
-![Packmaster's finished-release screen](/packmaster3.png)
+![Packmaster's finished-release screen](/showcase/packmaster-release.webp)
 
 ## Appearance
 
@@ -193,7 +193,7 @@ The information menu shows the **Shell version** and the disk space used by
 ## Preview the interface in a browser
 
 In the Packmaster checkout, run `bun install --frozen-lockfile` and `bun run dev`, then open
-<http://localhost:1420/>. Choose **Browse** to select a demo game folder and continue to
+[http://localhost:1420/](http://localhost:1420/). Choose **Browse** to select a demo game folder and continue to
 configuration. On **Mods & DLC**, **Browse** in the open project section selects a
 demo mod. The generation screen shows a simulated result. Real packaging requires
 the desktop app.

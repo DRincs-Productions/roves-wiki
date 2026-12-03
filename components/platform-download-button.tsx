@@ -45,13 +45,17 @@ const PLATFORMS: Record<Platform, { label: string; asset: string; icon: ReactNod
 
 /** A single platform's download button — reusable on its own wherever just one platform
  * is relevant (e.g. an OS-specific install guide), not only inside PlatformDownloads. */
-export function PlatformDownloadButton({ platform }: { platform: Platform }) {
+export function PlatformDownloadButton({ platform, className }: { platform: Platform; className?: string }) {
   const { label, asset, icon } = PLATFORMS[platform];
   return (
     <a
       href={`${RELEASES_BASE}/${asset}`}
       download
-      className="not-prose inline-flex items-center gap-2 rounded-lg border bg-fd-secondary/50 px-4 py-2.5 text-sm font-medium text-fd-secondary-foreground no-underline transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+      aria-label={`Download Packmaster for ${label}`}
+      className={
+        className ??
+        'not-prose inline-flex items-center gap-2 rounded-lg border bg-fd-secondary/50 px-4 py-2.5 text-sm font-medium text-fd-secondary-foreground no-underline transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground'
+      }
     >
       {icon}
       {label}

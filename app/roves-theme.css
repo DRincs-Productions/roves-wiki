@@ -1,0 +1,236 @@
+/* Roves visual language, shared by the home routes and usable from the docs.
+   Same direction as Roves Packmaster (roves-packmaster/src/index.css): near-black warm brown
+   surfaces, cream text and an orange/red illuminated edge around chamfered frames.
+
+   A frame has a large 45deg cut at the top-left and bottom-right corners (--c) and a small
+   one at the other two (--s). It is drawn by two decorative pseudo-elements behind the real
+   content (edge gradient, then the surface inset by --edge), never by clipping the content
+   itself, so focus rings, hit areas and text selection are untouched. A 45deg cut moved
+   inward by d keeps the same stroke width when its leg shrinks by d * (2 - sqrt 2) ~= 0.586d. */
+
+:root {
+  --roves-edge: #c8281c;
+  --roves-edge-alt: #dc5612;
+  --roves-detail: #c2410c40;
+  --roves-surface-top: #fffcf8;
+  --roves-surface-bottom: #f3e4d8;
+  --roves-glow: #f2c9b8;
+  --roves-art-mid: #f3e3d8;
+  --roves-shadow: #5a2a1f33;
+}
+
+.dark {
+  --roves-edge: #ff3d2e;
+  --roves-edge-alt: #ff8a2a;
+  --roves-detail: #ffa36e4d;
+  --roves-surface-top: #2d211c;
+  --roves-surface-bottom: #170f0d;
+  --roves-glow: #532822;
+  --roves-art-mid: #2e201b;
+  --roves-shadow: #120b09b3;
+}
+
+/* ---- Chamfered frame ------------------------------------------------------------------ */
+
+.roves-frame {
+  --c: 1.25rem;
+  --s: 0.5rem;
+  --edge: 1.5px;
+  position: relative;
+  isolation: isolate;
+  transition:
+    filter 200ms ease-out,
+    translate 200ms ease-out;
+}
+
+.roves-frame::before,
+.roves-frame::after,
+.roves-cut {
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--s)) 0,
+    100% var(--s),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--s) 100%,
+    0 calc(100% - var(--s)),
+    0 var(--c)
+  );
+}
+
+.roves-frame::before,
+.roves-frame::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Illuminated edge. */
+.roves-frame::before {
+  inset: 0;
+  background: linear-gradient(115deg, var(--roves-edge), var(--roves-edge-alt) 55%, var(--roves-edge));
+  opacity: 0.55;
+  transition: opacity 200ms ease-out;
+}
+
+/* Molded surface: warm top-lit gradient with a faint orange sheen along the top edge. */
+.roves-frame::after {
+  --c-in: calc(var(--c) - 0.586 * var(--edge));
+  --s-in: calc(var(--s) - 0.586 * var(--edge));
+  inset: var(--edge);
+  clip-path: polygon(
+    var(--c-in) 0,
+    calc(100% - var(--s-in)) 0,
+    100% var(--s-in),
+    100% calc(100% - var(--c-in)),
+    calc(100% - var(--c-in)) 100%,
+    var(--s-in) 100%,
+    0 calc(100% - var(--s-in)),
+    0 var(--c-in)
+  );
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--roves-edge-alt) 9%, transparent), transparent 26%),
+    linear-gradient(165deg, var(--roves-surface-top), var(--roves-surface-bottom));
+}
+
+/* Hero scale: a bright edge, a deep shadow and a cut that grows with the viewport. */
+.roves-frame--hero {
+  --c: clamp(1.75rem, 4.5vw, 3.25rem);
+  --s: 0.75rem;
+  --edge: 2px;
+  filter: drop-shadow(0 18px 28px var(--roves-shadow));
+}
+.roves-frame--hero::before {
+  opacity: 1;
+}
+
+/* Control scale (buttons, chips, tab triggers). */
+.roves-frame--sm {
+  --c: 0.6rem;
+  --s: 0;
+}
+
+/* Interactive frames light up their edge on hover and keyboard focus. */
+.roves-frame--interactive:hover::before,
+.roves-frame--interactive:focus-visible::before,
+.roves-frame--interactive:focus-within::before,
+.roves-frame--interactive[aria-selected='true']::before,
+.roves-frame--interactive[aria-current='page']::before {
+  opacity: 1;
+}
+.roves-frame--interactive:hover {
+  filter: drop-shadow(0 6px 14px color-mix(in oklab, var(--roves-edge) 28%, transparent));
+}
+.roves-frame--interactive:focus-visible {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 3px;
+}
+
+/* Primary action: the surface itself is the lit gradient. */
+.roves-frame--primary {
+  color: var(--color-fd-primary-foreground);
+  font-weight: 600;
+}
+.roves-frame--primary::before {
+  opacity: 1;
+}
+.roves-frame--primary::after {
+  background: linear-gradient(115deg, var(--roves-edge), var(--roves-edge-alt));
+}
+.dark .roves-frame--primary {
+  color: #21100d;
+}
+
+/* Media inset in a default frame (about 0.5rem of padding): its cuts follow the frame's. */
+.roves-frame-media {
+  --c: 0.95rem;
+  --s: 0.25rem;
+}
+
+/* ---- Art panel (mascot / hero images) ------------------------------------------------- */
+
+.roves-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, var(--roves-glow), var(--roves-art-mid) 61%, transparent);
+}
+
+/* Twin diamond outline behind the mascot, as in Packmaster's source screen. */
+.roves-art::before,
+.roves-art::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 50% auto auto 50%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: 45deg;
+  pointer-events: none;
+}
+.roves-art::before {
+  height: min(62%, 17rem);
+  border: 1px solid color-mix(in oklab, var(--color-fd-primary) 45%, transparent);
+}
+.roves-art::after {
+  height: min(46%, 12.5rem);
+  border: 1px solid color-mix(in oklab, var(--color-fd-foreground) 16%, transparent);
+}
+.roves-art img {
+  filter: drop-shadow(0 16px 18px var(--roves-shadow));
+}
+
+/* ---- Typography helpers ---------------------------------------------------------------- */
+
+.roves-wordmark {
+  font-family: var(--font-heading);
+  line-height: 1;
+  color: var(--roves-edge);
+}
+
+/* Small status label under a heading (e.g. a platform's availability). */
+.roves-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--roves-edge-alt);
+}
+:root:not(.dark) .roves-status {
+  color: var(--roves-edge);
+}
+
+/* ---- Motion ---------------------------------------------------------------------------- */
+
+@keyframes roves-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* Entrance for hero content; children stagger through --i (0, 1, 2...). */
+.roves-rise {
+  animation: roves-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* Press feedback: interactive frames settle 1px while held. */
+.roves-frame--interactive:active {
+  translate: 0 1px;
+  transition-duration: 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roves-rise {
+    animation: none;
+  }
+  .roves-frame,
+  .roves-frame::before {
+    transition: none;
+  }
+  .roves-frame--interactive:active {
+    translate: none;
+  }
+}
