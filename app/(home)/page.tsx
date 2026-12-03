@@ -273,10 +273,10 @@ export default function HomePage() {
       </section>
 
       <Section labelledBy="ships">
-        <SectionHeading id="ships" title="Your web build, shipped as a game">
+        <p id="ships" className="max-w-2xl text-fd-muted-foreground">
           Roves provides prebuilt desktop shells. Build your game as you already do, then package it with Packmaster,
           the CLI or GitHub Actions.
-        </SectionHeading>
+        </p>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ships.map((item) => (
             <li key={item.title}>
