@@ -216,10 +216,6 @@ export default function HomePage() {
                 <BookOpen aria-hidden="true" className="size-4" />
                 Read the docs
               </Link>
-              <Link href="/docs/action" className={frameButtonClass()}>
-                <Workflow aria-hidden="true" className="size-4" />
-                GitHub Action
-              </Link>
             </div>
           </div>
 
@@ -251,8 +247,9 @@ export default function HomePage() {
             <Link href="/docs/packmaster" className={frameButtonClass('primary')}>
               Packmaster guide <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
-            <Link href="/docs/cli" className={frameButtonClass()}>
-              CLI reference
+            <Link href="/docs/action" className={frameButtonClass()}>
+              <Workflow aria-hidden="true" className="size-4" />
+              GitHub Action
             </Link>
           </div>
         </div>
