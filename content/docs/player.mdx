@@ -23,6 +23,14 @@ desktop. Android and iOS packages are unchanged: see
 Where no GPU path is available, the player switches to Chromium's software rendering by
 itself. See [Device compatibility](#device-compatibility).
 
+### Building the experimental CEF runtime on Windows
+
+The [Roves CEF fork build guide](https://github.com/DRincs-Productions/cef/blob/roves/8037/roves/README.md)
+describes building a runtime for local player testing with `CEF_PATH`.
+The development build uses fewer debug symbols to reduce link time and memory
+use. Use the official build for release performance testing and more complete
+crash stacks.
+
 ## Downloads
 
 Every engine release from v0.9.0 on publishes the player on the
