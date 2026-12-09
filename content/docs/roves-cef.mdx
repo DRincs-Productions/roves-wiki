@@ -1,0 +1,91 @@
+---
+title: The Roves CEF engine
+description: The Chromium build inside the Roves player, what it removes from Chromium, what stays the same for your game, and how it compares with the official CEF.
+---
+
+The Roves player runs your game in Chromium through CEF (the Chromium Embedded Framework).
+Since v0.10.0 it no longer ships the official CEF download: it ships **Roves CEF**, a build of
+the same CEF and Chromium versions, made from Roves' own forks of both projects.
+
+<Callout title="Nothing to change in your game" type="info">
+Roves CEF keeps every web platform API of Chromium. A game that runs in Chrome, or in the
+player before v0.10.0, runs unchanged. The player's command line, package layout and the
+<DynamicLink href="/docs/roves-api">roves-api</DynamicLink> host API are the same.
+</Callout>
+
+## Why a custom build
+
+The official CEF is a complete browser engine: it carries parts of the Chrome browser
+application that a game never reaches, such as browser features, device discovery and test
+code. They cost download size, memory and startup time on every player's machine. A custom
+build also lets Roves fix problems that block games, and add things a game player needs
+that the official build cannot offer.
+
+The rule for what goes: **a game must be able to do anything a web page can do in Chrome**,
+so every web API stays, even when no game uses it today. What goes is the browser
+application around the page.
+
+## What is different from the official CEF
+
+| Area | Roves CEF |
+| --- | --- |
+| Versions | CEF 154.0.34 and Chromium 154.0.8037.98, the same as the official build; the Roves build number is added (`154.0.34+roves.N`) |
+| Web APIs | All of Chromium's, unchanged |
+| Removed | WebXR/VR device support (the WebXR API stays and reports no device), local network device discovery (mDNS) and media remoting, page "paint preview", RAR scanning of downloads, Chromium's test-only code |
+| Behaviour | Chromium's experimental test configurations are off, as in Google's own release builds (they broke the sandbox of the player's helper processes) |
+| Added | Recording and precompiling the GPU pipelines a game uses, so the first opening of a heavy screen does not stutter on a new install (see [First launch](#first-launch-and-gpu-pipelines)) |
+| Build type | Release build without link-time optimization and profile-guided optimization (see the comparison below) |
+
+More removals are planned (PDF viewer and printing, DRM video, browser UI strings); this
+page lists them as they ship.
+
+## Platforms
+
+| Platform | Engine in the player |
+| --- | --- |
+| Windows x64 | Roves CEF |
+| Linux x64 | Roves CEF |
+| macOS arm64 | Roves CEF |
+
+Android and iOS packages do not use CEF; see <DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
+
+## Comparison with the official CEF
+
+Measured on the same machine, game and scene with the same player version, once with the
+official CEF and once with Roves CEF.
+
+<Callout title="Measurements pending" type="warn">
+The table is filled in with the v0.10.0 packages.
+</Callout>
+
+| | Official CEF 154.0.34 | Roves CEF |
+| --- | --- | --- |
+| Download (zip) | | |
+| Installed size | | |
+| Memory after start | | |
+| Memory after 60 s of play | | |
+| CPU time | | |
+| Frame time p50 / p95 / p99 | | |
+
+## First launch and GPU pipelines
+
+The first time a game draws a new combination of effects, Chromium compiles the GPU
+pipelines for it, and one frame can take 100-300 ms. Chromium keeps the compiled pipelines
+in the player profile, so the problem only shows on the first launch after an install, a
+driver update or a player update.
+
+Two tools address it:
+
+- **`prepare()`** from <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>: on a first
+  launch the game draws its heavy screens once, hidden by the startup screen.
+- **Pipeline recording** (Roves CEF only): the player can record the GPU pipelines a game
+  uses and compile them at startup on a new install. Its status and how to use it are
+  documented with the release that enables it.
+
+## Source and licenses
+
+Roves CEF is built from public forks of
+[CEF](https://github.com/DRincs-Productions/cef) and
+[Chromium](https://github.com/DRincs-Productions/chromium); every change is listed in their
+`ROVES_CHANGES.md`. The licenses of Chromium and its components ship in the player's
+`licenses/` folder, as with the official CEF.
