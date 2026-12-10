@@ -74,13 +74,16 @@ pipelines for it, and one frame can take 100-300 ms. Chromium keeps the compiled
 in the player profile, so the problem only shows on the first launch after an install, a
 driver update or a player update.
 
-Two tools address it:
+The Roves CEF addresses it without any work from the game:
 
-- **`prepare()`** from <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>: on a first
-  launch the game draws its heavy screens once, hidden by the startup screen.
-- **Pipeline recording** (Roves CEF only): the player can record the GPU pipelines a game
-  uses and compile them at startup on a new install. Its status and how to use it are
-  documented with the release that enables it.
+- **Opening animations survive a busy first frame.** Many UI libraries (for example the
+  dialogs of shadcn/ui, through tw-animate-css) start their opening animation from
+  `filter: blur(0)`. Chromium treats any blur as an effect that cannot run on the
+  compositor, so the animation waits for the page's own work and is often over before the
+  dialog appears on its first opening. The Roves CEF lets a blur or shadow of zero run on the
+  compositor, so the animation plays even while the page is still busy.
+- **GPU pipelines prepared ahead.** Precompiling the pipelines of the game's own effects at
+  startup, from the CSS effects `roves bundle` finds in the build, is being developed.
 
 ## Source and licenses
 
