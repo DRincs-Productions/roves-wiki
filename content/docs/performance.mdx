@@ -80,7 +80,9 @@ These gaps are the current work; this page is updated when they change.
   drawn, the graphics card compiles its shaders and one frame can freeze, so an opening
   animation may be cut short. It only happens on a launch with a cold GPU cache (first
   launch, after an update), as in Chrome. The Roves engine reduces it on its own (see
-  [Roves CEF](/docs/roves-cef)); the game does not need to do anything.
+  [Roves CEF](/docs/roves-cef)). A game with heavy effects can also have them prepared at
+  every launch with the optional `--precompile-effects` packaging setting, which costs CPU
+  time at each launch.
 
 ## Tips
 

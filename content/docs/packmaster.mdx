@@ -77,6 +77,12 @@ alone can't tell the two apart).
   the fastest in game, up to 9 for the smallest download) and *Largest archive* (300 MB by
   default) apply to archives. See
   <DynamicLink href="/docs/integrations/content-packing">Content packing</DynamicLink>.
+- **Advanced → Precompiled effects** (off by default): if your game uses heavy visual
+  effects (blurs, background blur, shadows, gradients, masks, blend modes) and stutters the
+  first time it draws them, turn this on and the Windows player prepares them at startup.
+  It has a cost at every launch: the player analyzes the game's effects and prepares them
+  each time the game starts, using CPU time. See
+  <DynamicLink href="/docs/roves-cef">Roves CEF</DynamicLink>.
 
 The setting from earlier Packmaster versions for choosing a local CEF player folder is gone:
 the player is always downloaded from the release Packmaster targets.

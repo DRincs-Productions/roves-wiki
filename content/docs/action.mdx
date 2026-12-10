@@ -133,6 +133,7 @@ jobs:
 | `steam` | `'false'` | Package the Steam variant (Steamworks redistributable next to the executable). |
 | `enable-mcp` | `'false'` | Desktop only (Windows, macOS, Linux): package the MCP-enabled development player. Never ship it to players. Can't be combined with `steam`. |
 | `content-layout` | `''` (archives) | Desktop only: `archive` packs the game into a few archives the player reads from memory, `files` copies loose files. Empty: the default, archives. See [Content packing](/docs/integrations/content-packing). |
+| `precompile-effects` | `'false'` | Desktop only: the Windows player prepares the game's CSS effects (blurs, shadows, blend modes) at every launch, so a game with heavy effects does not stutter the first time it draws them. Costs CPU at every launch. See <DynamicLink href="/docs/roves-cef">Roves CEF</DynamicLink>. |
 | `compression-level` | `'0'` | Desktop only: archive compression, `0` (none, fastest in game) to `9` (smallest download). |
 | `max-archive-size` | `'300MB'` | Desktop only: largest asset archive, e.g. `300MB` or `1GiB`; bigger folders are split. |
 | `mods` | `''` | Desktop only: `'false'` packages the game without third-party mods (official DLC still load). Empty: your `package.json` decides. See <DynamicLink href="/docs/integrations/mods-dlc">Mods and DLC</DynamicLink>. |

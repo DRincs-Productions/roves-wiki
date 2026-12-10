@@ -33,7 +33,7 @@ application around the page.
 | Web APIs | All of Chromium's, unchanged |
 | Removed | WebXR/VR device support (the WebXR API stays and reports no device), local network device discovery (mDNS) and media remoting, page "paint preview", RAR scanning of downloads, Chromium's test-only code |
 | Behaviour | Chromium's experimental test configurations are off, as in Google's own release builds (they broke the sandbox of the player's helper processes) |
-| Added | Recording and precompiling the GPU pipelines a game uses, so the first opening of a heavy screen does not stutter on a new install (see [First launch](#first-launch-and-gpu-pipelines)) |
+| Added | Opening animations that start from a zero blur run smoothly at the first opening; optional precompiling of the GPU pipelines of a game's CSS effects at startup (see [First launch](#first-launch-and-gpu-pipelines)) |
 | Build type | Release build without link-time optimization and profile-guided optimization (see the comparison below) |
 
 More removals are planned (PDF viewer and printing, DRM video, browser UI strings); this
@@ -74,7 +74,7 @@ pipelines for it, and one frame can take 100-300 ms. Chromium keeps the compiled
 in the player profile, so the problem only shows on the first launch after an install, a
 driver update or a player update.
 
-The Roves CEF addresses it without any work from the game:
+The Roves CEF addresses it:
 
 - **Opening animations survive a busy first frame.** Many UI libraries (for example the
   dialogs of shadcn/ui, through tw-animate-css) start their opening animation from
@@ -82,8 +82,18 @@ The Roves CEF addresses it without any work from the game:
   compositor, so the animation waits for the page's own work and is often over before the
   dialog appears on its first opening. The Roves CEF lets a blur or shadow of zero run on the
   compositor, so the animation plays even while the page is still busy.
-- **GPU pipelines prepared ahead.** Precompiling the pipelines of the game's own effects at
-  startup, from the CSS effects `roves bundle` finds in the build, is being developed.
+  This needs no work from the game.
+- **GPU pipelines prepared ahead (optional, Windows).** A game with heavy effects (blurs,
+  `backdrop-filter`, shadows, gradients, masks, blend modes) can have the player prepare their
+  GPU pipelines at every launch, before it draws them: package it with
+  `roves bundle --precompile-effects`, `precompile-effects: 'true'` in the GitHub Action, or
+  the **Precompiled effects** switch in Packmaster's advanced settings. `roves bundle` then
+  writes the CSS effects it finds in the build to `game/roves-effects.json`. It is off by
+  default because it has a cost at every launch: the player analyzes the game's effects and
+  prepares them each time the game starts, using CPU time (on a test PC about 2.4 s of
+  background work after an install and 0.6 s afterwards). With the zero-blur fix above, a
+  typical UI with animated dialogs did not need it; turn it on only if your game still
+  stutters the first time it shows a heavy effect.
 
 ## Source and licenses
 
