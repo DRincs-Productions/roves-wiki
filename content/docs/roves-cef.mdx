@@ -51,21 +51,28 @@ Android and iOS packages do not use CEF; see <DynamicLink href="/docs/mobile">Mo
 
 ## Comparison with the official CEF
 
-Measured on the same machine, game and scene with the same player version, once with the
-official CEF and once with Roves CEF.
+Download sizes compare the standard v0.9.3 packages with the v0.10.0 release candidate
+(MB, decimal).
 
-<Callout title="Measurements pending" type="warn">
-The table is filled in with the v0.10.0 packages.
-</Callout>
+| Platform | v0.9.3 (official CEF) | v0.10.0 release candidate (Roves CEF) |
+| --- | ---: | ---: |
+| Windows x64 | 183.1 MB | 192.6 MB |
+| macOS arm64 | 144.7 MB | 179.7 MB |
+| Linux x64 | 151.2 MB | 175.8 MB |
 
-| | Official CEF 154.0.34 | Roves CEF |
-| --- | --- | --- |
-| Download (zip) | | |
-| Installed size | | |
-| Memory after start | | |
-| Memory after 60 s of play | | |
-| CPU time | | |
-| Frame time p50 / p95 / p99 | | |
+The Windows runtime comparison used visual-novel-template on the same GTX 1050 system,
+with three alternating 60-second runs of each engine. This test used the
+roves-package-chrome-windows-24 build of Roves CEF.
+
+| Windows metric | Official CEF | Roves CEF |
+| --- | ---: | ---: |
+| Private memory | 923–930 MB | 938–956 MB |
+| CPU time by run | 37.8 / 37.5 / 46.7 s | 41.1 / 42.0 / 23.7 s |
+| Displayed frame interval, P95 | 34–40 ms | 18–21 ms |
+| Displayed frame interval, P99 | 53–84 ms | 28–41 ms |
+
+The last Roves CPU sample started late. See the [benchmark notes](https://github.com/DRincs-Productions/chromium/blob/3a61fa6122/ROVES_CHANGES.md) and the [release dry run](https://github.com/DRincs-Productions/roves/actions/runs/49013858994).
+
 
 ## First launch and GPU pipelines
 
