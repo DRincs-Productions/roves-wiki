@@ -32,6 +32,27 @@ unlike the portable path.
 
 <PlatformDownloads />
 
+## Install Packmaster
+
+Every [Packmaster release](https://github.com/DRincs-Productions/roves-packmaster/releases)
+publishes the same downloads:
+
+| Platform | Download | How to install |
+| --- | --- | --- |
+| Windows x64 | `roves-packmaster_windows.exe` | Run the installer. It installs for your user only (no administrator rights) into `%LOCALAPPDATA%\Roves Packmaster` and adds a Start menu entry; uninstall it from Windows' *Installed apps*. |
+| Windows x64, portable | `roves-packmaster_windows.zip` | Extract it anywhere and run `roves-packmaster.exe`. Keep `roves.exe` next to it. |
+| Ubuntu 24.04 or newer, x64 | `roves-packmaster_ubuntu.deb` | `sudo apt install ./roves-packmaster_ubuntu.deb`, then start *Roves Packmaster* from the app menu. Built on Ubuntu 24.04 and declares its library dependencies, so older releases can't install it. |
+| Linux x64, portable | `roves-packmaster_linux.zip` | Extract it and run `roves-packmaster`. Keep `roves` next to it. Built on Ubuntu 24.04: it needs a distribution with at least the same glibc (2.39) and WebKitGTK 4.1 installed. |
+| macOS (Apple silicon) | `roves-packmaster_macos.zip` | Extract it and move *Roves Packmaster.app* to *Applications*. |
+
+Every download carries Packmaster and `roves`, the
+<DynamicLink href="/docs/cli">Roves CLI</DynamicLink> that does the packaging; Packmaster
+always runs its own copy, never another `roves` you installed, so in the portable zips keep
+the two files together. The Ubuntu package keeps its copy in `/usr/lib/roves-packmaster`, so
+it doesn't take over a `roves` command you installed separately. Windows needs the
+Microsoft Edge WebView2 runtime, which Windows 10 and 11 normally include (the installer
+adds it when missing).
+
 ## 1. Where is your game?
 
 Packmaster points at your bundler's output folder (a Vite.js project's `dist/`, or the
@@ -176,8 +197,9 @@ Install dependencies separately in the generated folder. See
 Downloads the player package (cached per version and asset after the first run), adds
 your build as its game, applies your icon and shows real, per-step progress. Opens
 the folder the release was written to when done: a `release/` folder next to wherever
-Packmaster itself is running from, containing one `<your-game-name>_<platform>.zip` per
-platform (a `<name>/` folder inside on Windows and Linux, the `<name>.app` itself on macOS).
+Packmaster itself is running from (for the Ubuntu package, or when that folder can't be
+written, `Roves Packmaster/release` in your Documents folder), containing one
+`<your-game-name>_<platform>.zip` per platform (a `<name>/` folder inside on Windows and Linux, the `<name>.app` itself on macOS).
 
 On Linux, players who extract the zip as a normal user may need to re-enable Chromium's
 sandbox helper once; see
