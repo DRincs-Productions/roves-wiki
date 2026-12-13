@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { siFedora, siUbuntu } from 'simple-icons';
 import { BrandIcon } from '@/components/home/brand-icon';
+import { packmasterRepoUrl } from '@/lib/shared';
 
 export type Platform = 'windows' | 'macos' | 'linux';
 
@@ -9,7 +10,7 @@ export type Platform = 'windows' | 'macos' | 'linux';
 // currently the newest real release, so this never needs updating by hand when
 // roves-packmaster cuts a new one. See that repo's own release.yml for the exact asset
 // names this expects (it publishes a release only once all of them are attached).
-const RELEASES_BASE = 'https://github.com/DRincs-Productions/roves-packmaster/releases/latest/download';
+const RELEASES_BASE = `${packmasterRepoUrl}/releases/latest/download`;
 
 const DEFAULT_BUTTON_CLASS =
   'not-prose inline-flex items-center gap-2 rounded-lg border bg-fd-secondary/50 px-4 py-2.5 text-sm font-medium text-fd-secondary-foreground no-underline transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground';

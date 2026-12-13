@@ -28,6 +28,7 @@ import { CopyCommand } from '@/components/home/copy-command';
 import { Frame, FramedImage, Section, SectionHeading, frameButtonClass } from '@/components/home/frame';
 import { IntroScope, Reveal } from '@/components/home/motion';
 import { type StackTab, StackTabs } from '@/components/home/stack-tabs';
+import { PackmasterVersion } from '@/components/home/packmaster-version';
 import { PlatformDownloadButton } from '@/components/platform-download-button';
 import { productTitle, tagline } from '@/lib/shared';
 
@@ -200,10 +201,11 @@ export default function HomePage() {
 
             <div data-intro="2" className="mt-7 min-w-0 sm:mt-8">
               <p className="text-sm font-medium text-fd-foreground">Download Packmaster, the desktop GUI</p>
-              <div className="mt-3 flex flex-wrap gap-3">
+              <div className="mt-3 flex flex-wrap items-center gap-3">
                 {(['windows', 'macos', 'linux'] as const).map((platform) => (
                   <PlatformDownloadButton key={platform} platform={platform} className={frameButtonClass('primary')} />
                 ))}
+                <PackmasterVersion className="text-sm font-medium text-fd-muted-foreground tabular-nums no-underline hover:text-fd-foreground" />
               </div>
               <p className="mt-5 text-sm font-medium text-fd-foreground sm:mt-6">Or install the CLI globally</p>
               <div className="mt-3 max-w-md min-w-0">

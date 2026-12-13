@@ -12,6 +12,7 @@ export const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}
 export const rovesApiRepoUrl = `https://github.com/${gitConfig.user}/roves-api`;
 export const rovesActionRepoUrl = `https://github.com/${gitConfig.user}/roves-action`;
 export const rovesWikiRepoUrl = `https://github.com/${gitConfig.user}/roves-wiki`;
+export const packmasterRepoUrl = `https://github.com/${gitConfig.user}/roves-packmaster`;
 export const servoWikiUrl = "https://servo.org";
 export const rovesCliNpmUrl = "https://www.npmjs.com/package/@drincs/roves-cli";
 
