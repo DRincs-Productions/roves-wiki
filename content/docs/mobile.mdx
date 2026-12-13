@@ -3,12 +3,10 @@ title: Mobile (Android & iOS)
 description: Package your game as a native Android WebView app or iOS WKWebView app.
 ---
 
-## Early and experimental
+## Mobile runtime
 
-Mobile support is newer and less polished than the desktop path — expect rough edges.
-Unlike desktop, mobile games don't run in the <DynamicLink href="/docs/player">Roves
-player</DynamicLink>: Android uses the system's own **Android WebView**, and iOS uses Apple's
-own **WKWebView**, so mobile web-platform support tracks whatever browser engine is installed
+Android uses the system's **Android WebView**, and iOS uses Apple's **WKWebView**.
+Mobile web-platform support tracks the browser engine installed
 on the device. Mobile packages are built with the tooling of the previous-generation
 <DynamicLink href="/docs/shell">Shell</DynamicLink> (the `mach bundle` commands below, from
 engine v0.7.15); the desktop player release doesn't change them.

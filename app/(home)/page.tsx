@@ -76,7 +76,7 @@ const platforms: {
   },
   {
     title: 'Mobile',
-    status: 'Experimental',
+    status: 'System WebView',
     href: '/docs/mobile',
     image: '/showcase/mobile.webp',
     icon: <Smartphone className="size-5" />,
@@ -195,7 +195,7 @@ export default function HomePage() {
             </h1>
             <p data-intro="1" className="mt-4 max-w-xl text-base text-fd-muted-foreground sm:text-lg">
               Roves embeds your web game in a native app. Use the same web build and a shared packaging workflow
-              to distribute it on Windows, macOS, and Linux, with experimental support for Android and iOS.
+              to distribute it on Windows, macOS, Linux, Android, and iOS.
             </p>
 
             <div data-intro="2" className="mt-7 min-w-0 sm:mt-8">
