@@ -3,17 +3,16 @@ title: Introduction
 description: What Roves is, and where to go next.
 ---
 
-**Roves** turns a web-built game into a native app for players. You build your game however
-you already do (React, Vue, Vite.js, plain HTML/CSS/JS: anything that runs in a browser).
-Roves takes that built output and produces a double-click-runnable game for Windows, macOS
-and Linux.
+**Roves** is a cross-platform shell that embeds your web game in a native app. Build your
+game with your usual web tools, then use the same build and a shared packaging workflow
+to distribute it on Windows, macOS, and Linux. Packaging for Android and iOS is experimental.
 
 On desktop, your game runs in the <DynamicLink href="/docs/player">Roves player</DynamicLink>
 (since v0.9.0): Chromium, embedded through CEF, inside a game window that Roves controls,
 with a startup screen, your project icon, persistent saves, optional Steam support and an
-optional local bridge for AI agents during development. Early, more experimental packaging
-for Android and iOS is also available, as a native WebView/WKWebView app; see
-<DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
+optional local bridge for AI agents during development. On Android and iOS, the native app
+embeds the game in a WebView. See <DynamicLink href="/docs/mobile">Mobile</DynamicLink>
+for platform-specific setup.
 
 <Cards>
   <Card title="Roves player" href="/docs/player">
