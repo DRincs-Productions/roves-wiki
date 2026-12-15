@@ -3,20 +3,18 @@ title: Console
 description: Why Roves can realistically reach consoles too, not just desktop.
 ---
 
-<Callout title="Written for the previous Shell" type="info">
-The reasoning below was written for the previous Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink>.
-Since v0.9.0 the desktop <DynamicLink href="/docs/player">Roves player</DynamicLink> is built
+<Callout title="Feasibility stage" type="info">
+The desktop <DynamicLink href="/docs/player">Roves player</DynamicLink> is built
 on Chromium through CEF, which targets Windows, macOS and Linux.
 Console support is in the feasibility stage. Any port needs a compatible runtime, the
 target platform's SDK, and validation on real hardware. Console builds are not available yet.
 </Callout>
 
-Everything on the <DynamicLink href="/docs/shell">Shell</DynamicLink> tab, and everything
+Everything in the <DynamicLink href="/docs/player">Roves player</DynamicLink>, and everything
 <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink>/
 <DynamicLink href="/docs/action">the GitHub Action</DynamicLink> build on top of it, targets
 desktop today — Windows, macOS, and Linux. But nothing about Roves' own architecture ties it
-to desktop specifically: Servo, the engine underneath it, is written in Rust from the ground
-up, and Rust's portability is exactly what makes a console port a realistic engineering
+to desktop specifically: the player is written in Rust, and Rust's portability is exactly what makes a console port a realistic engineering
 project rather than a rewrite. Reaching a new platform is mostly about the native
 integration layer around the engine — windowing, input, GPU surface setup — talking to that
 platform's own APIs, not about touching how pages render.

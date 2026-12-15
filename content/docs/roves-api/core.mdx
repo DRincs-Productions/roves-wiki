@@ -15,9 +15,7 @@ await invoke("exit");
 `invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T>` calls a native
 command and returns its JSON-decoded result. In the
 <DynamicLink href="/docs/player">Roves player</DynamicLink> it's a same-origin `fetch()` to
-the player's host API (always a `POST`, since commands may change state); in the previous
-Servo-based Shell it's a `fetch("roves:<cmd>?<args>")` against the `roves:` protocol. The
-package detects which one is available.
+the player's host API (always a `POST`, since commands may change state).
 
 The command set is deliberately small and general-purpose: system information and
 window/process lifecycle. Larger, self-contained SDKs (Steam) get their own module instead of
@@ -42,8 +40,7 @@ running inside Roves, `false` in a regular browser (or any other embedder). Ther
 build-time signal for this — instead, Roves defines a `window.__ROVES__` marker before the
 page's own scripts run (mirroring how Tauri exposes `window.__TAURI_INTERNALS__`), and
 `isAvailable()` just reads that marker directly — no `fetch()` round trip. The Roves player
-defines it as a frozen object that also tells `roves-api` where its host API is; the
-previous Shell defined it as `true`. A plain browser never gets this marker, which is
+defines it as a frozen object that also tells `roves-api` where its host API is. A plain browser never gets this marker, which is
 exactly what this reports as "unavailable".
 
 ## `isMcpEnabled()`
@@ -98,5 +95,4 @@ Field names deliberately mirror `@tauri-apps/plugin-os`'s (`type()`/`version()`/
 the `os_info` crate's (`os_type`/`version`/`bitness`/`architecture`) own conventions.
 `engine_version` names the runtime that's running — the equivalent of a "webview version"
 elsewhere, which is what matters when triaging a graphics/rendering report. In the Roves
-player it includes the CEF (Chromium) version; in the previous Shell it named the Servo-based
-build.
+player it includes the CEF (Chromium) version.

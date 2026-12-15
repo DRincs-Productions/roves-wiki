@@ -1,140 +1,42 @@
 ---
 title: Diagnostics
-description: What tools Roves gives you for figuring out what went wrong, in general.
+description: What the Roves player shows when something goes wrong, and the tools you have to find out why.
 ---
 
-<Callout title="Previous Shell only" type="info">
-`roves.log`, `--diagnostic-script` and the incidents below belong to the previous Servo-based
-<DynamicLink href="/docs/shell">Shell</DynamicLink> (releases before v0.9.0). When the
-<DynamicLink href="/docs/player">Roves player</DynamicLink> can't start a game, its startup
-screen turns into a failure screen and a dialog explains the problem. For development, the
-MCP package (Windows, macOS and Linux) lets an AI agent or IDE read the game's state and console; see
+A double-clicked game has no console, so failures don't show up the way a terminal app's
+would. Whatever you are debugging (a game that won't start, a crash, a rendering glitch, a
+Steam integration that doesn't respond), these are the places to start.
+
+## When the game can't start
+
+If the page fails to load, the renderer crashes or no frame arrives, the
+<DynamicLink href="/docs/player">Roves player</DynamicLink> turns its startup screen into a
+failure screen and a dialog explains the problem.
+
+Common causes:
+
+- **"No usable sandbox!" on Linux.** Chromium's sandbox needs unprivileged user namespaces or
+  a setuid `chrome-sandbox`; see
+  <DynamicLink href="/docs/player#linux-sandbox">Linux sandbox</DynamicLink>.
+- **"The game is already running".** Only one copy of an installation runs at a time.
+- **Another program holds the game's port.** The dialog asks the player to close it; the
+  player never switches to a new port, because that would show an empty game with no saves.
+- **No GPU or GPU frame sharing.** The player switches to software rendering on its own; the
+  game runs, only slower in heavy scenes. See
+  <DynamicLink href="/docs/player#device-compatibility">Device compatibility</DynamicLink>.
+
+## During development
+
+Build with the MCP option (Packmaster's **AI interaction (MCP)**, `enable-mcp` in the GitHub
+Action, or `roves bundle --enable-mcp`) and connect an AI agent or IDE. It can read the game's
+state and console (`get_state`), list the game's processes with CPU, memory and GPU memory
+(`get_processes`), take screenshots, inspect elements and run JavaScript in the page. See
+<DynamicLink href="/docs/mcp-diagnostics">AI playtesting and diagnostics</DynamicLink> and
 <DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">Local AI bridge</DynamicLink>.
-</Callout>
+Never ship an MCP-enabled build to players.
 
-A double-clicked Roves build has no console — Windows builds set `#![windows_subsystem =
-"windows"]` specifically so it never flashes one — so failures don't show up the way a
-terminal app's would. Whatever you're actually debugging (a silent launch, a crash mid-game,
-a rendering glitch, a Steam integration that isn't responding), the same handful of tools
-below are where to start.
+## What to include in a bug report
 
-## Check `roves.log` first
-
-Every launch writes a fresh log (truncated on each run, so you're never looking at stale
-output from a previous launch) to the same per-game directory
-<DynamicLink href="/docs/integrations/content-packing">content extraction</DynamicLink> uses:
-
-- Windows: `%LOCALAPPDATA%\<game name>\roves.log`
-- macOS: `~/Library/Caches/<game name>/roves.log`
-- Linux: `~/.cache/<game name>/roves.log`
-
-It captures the engine's own logging, your game's `console.log`/`warn`/`error` output, and
-any panic — all in one place, from the very first line of startup. `RUST_LOG=debug` (or
-`trace`) before launching raises the verbosity if the default level doesn't show enough.
-
-The development panic handler records the message, thread and source location before
-hard-fail termination. Earlier versions can leave only `Panic hook called` on that path;
-that line confirms a Rust panic even when its cause is missing. This fix is not yet in a
-versioned release.
-The change passed all desktop CI jobs, including bundle launch checks, on commit
-`1e9c7dcfea2` ([workflow](https://github.com/DRincs-Productions/roves/actions/runs/39022147447)).
-
-<Callout title="Only one line in the log, then nothing?" type="warn">
-That's consistent with either a hang, or a native crash (a GPU/driver issue, or a missing
-system DLL) that happens *before* the point your build actually reached — not a Rust panic,
-which would always add at least one more line. Check which milestone was logged last to
-narrow down where.
-</Callout>
-
-<Callout title="A black window isn't always silent anymore" type="info">
-If the page's own top-level `<script>` fails to load, the engine now shows a visible error
-screen (the message plus a pointer to `roves.log`) instead of a plain black window — see the
-root-relative-path incident below for the most common way to hit this. A black window with
-*no* error screen and *no* new log line at all past startup is still the hang/crash case
-above, not this one.
-</Callout>
-
-## A real incident: root-relative asset paths resolving to the OS filesystem root, not your game
-
-A build reported a plain black window, no content ever rendering — `roves.log` showed:
-
-```text
-ERROR script::script_module] Fetching module script failed Opening file failed
-ERROR script::dom::html::htmlscriptelement] Fetching classic script failed Opening file failed (file:///C:/registerSW.js)
-```
-
-The game's own build output referenced its scripts root-relative (`/assets/index-XXXX.js`) —
-Vite's default, and every other major bundler's default too, since that content is normally
-served over http(s) from an actual domain root. Roves opens `index.html` via a bare `file:`
-URL instead (never an http(s) server): per the URL spec, a root-relative reference resolved
-against a `file:` document becomes the real OS filesystem root (`C:\assets\...` on Windows,
-`/assets/...` on Linux/macOS), not the game's own content directory — exactly what any
-browser does for a `file://` document opened directly instead of served. Every script the
-page needed then failed to fetch, and nothing ever rendered.
-
-This is now fixed at the engine level: a root-absolute reference that doesn't resolve for
-real is retried rebased onto the game's own content root before failing — covers packed
-content, `--content-compress none`, and a raw dev `--url` launch alike. If you're on an
-older engine build than this fix and hit the exact log lines above, the workaround is
-configuring your bundler for relative output instead (Vite: `base: './'`).
-
-## A real incident: `mach bundle`'s own flags leaking into the game's args
-
-Early on, a build reported "nothing happens" with `roves.log` showing the resolved launch
-args including `--package-name`/`--package-version` — flags meant for `mach bundle` itself
-(naming a `--msi`/`--deb`/`--dmg` output), not for the running game. Roves' own CLI parser
-rejects unrecognized flags outright and exits immediately, before a window ever exists —
-exactly matching "nothing happens."
-
-A first fix attempted to stop this at the source: `mach bundle` cross-checking every
-passthrough token against its own registered flags and dropping any match before writing
-`launch.json`. Real testing (downloading and running an actual CI-built bundle) showed this
-*didn't actually work* — the exact mechanism still isn't pinned down; a byte-faithful
-reconstruction of `mach`'s own argument-parsing logic, fed the exact failing invocation,
-parses cleanly in isolation, so the leak only manifests somewhere in the full `mach`
-environment.
-
-Given that, the actual fix stopped trying to guarantee `launch.json` is clean and made a
-broken one non-fatal instead: if the bundled launch args fail to parse, the engine now logs
-the failure and retries once with just the content URL, dropping every extra arg, rather than
-exiting before a window ever appears. Worst case you lose that `launch.json`'s window-size/
-title customization — the game still starts. A real CLI invocation with a typo'd flag is
-unaffected and still errors normally; this retry only applies to a bundled (double-click)
-launch. If you're building at an older revision than this fix, `launch.json` next to your
-bundle's executable is still worth checking for anything that looks like it belongs to `mach
-bundle` rather than your game — it explains the shape of the failure even if your build
-predates the retry logic that survives it.
-
-## A faster way to check: `--diagnostic-script`
-
-`mach bundle --diagnostic-script` ships a `diagnose.bat` (Windows) / `diagnose.sh`
-(macOS/Linux) right next to the game binary — including inside the `--msi`/`--dmg` installer
-outputs, since they wrap the same staged files (not `--deb`, where a terminal already shows
-output directly). Running it instead of the game launches the exact same binary from a
-console that stays open afterward, printing the exit code and the newest `roves.log`'s
-contents inline. It exists specifically so a non-technical tester who hits "I double-clicked
-it and nothing happened" can run one script and paste back something useful, instead of being
-walked through finding `%LOCALAPPDATA%` by hand. Off by default — add the flag when building a
-test/debug bundle you expect to hand to testers.
-
-## CI catches this now too
-
-`.github/workflows/test.yml` used to only confirm `mach bundle` succeeds — which is exactly
-how the incident above went unnoticed through several green CI runs: every real launch of the
-resulting bundle crashed instantly while CI stayed green throughout, because nothing there had
-ever actually run the binary. CI now launches each bundle it builds for a few seconds and
-fails the job if the process doesn't stay up, on every platform (Linux runs under `xvfb-run`;
-Windows and macOS have a real window server already). A build succeeding and a build
-launching are different claims — if you're setting up your own CI around `mach bundle` (or
-[`roves-action`](https://github.com/DRincs-Productions/roves-action)), consider adding an
-equivalent check rather than treating a successful bundle step as proof the game runs.
-`roves-action` now has exactly this: its own `.github/workflows/test.yml` builds a real game
-([`pixi-vn-react-template`](https://github.com/DRincs-Productions/pixi-vn-react-template))
-through the action on every push — it's what surfaced the root-relative-path incident above
-in the first place, not a synthetic fixture that happened to avoid it.
-
-## Still stuck?
-
-Open an issue on [the repo](https://github.com/DRincs-Productions/roves/issues) with
-`roves.log`'s contents attached — the exact last line logged is the single most useful
-piece of information for narrowing down where to look next.
+`systemInfo()` from <DynamicLink href="/docs/roves-api/core">roves-api</DynamicLink> returns
+the operating system and the engine version (including the CEF/Chromium version), which is
+what matters when triaging a graphics or rendering report.

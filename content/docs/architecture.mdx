@@ -1,75 +1,44 @@
 ---
-title: Roves architecture and code inventory
-description: Which parts come from Servo, what Roves implements, and where libraries do the work.
+title: Roves architecture
+description: How the Roves player is built, what each part does, and what Roves adds on top of Chromium.
 ---
 
-<Callout title="Previous Shell" type="info">
-This inventory describes the previous Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink>.
-Since v0.9.0 the desktop runtime is the <DynamicLink href="/docs/player">Roves player</DynamicLink>:
-Chromium through CEF renders and runs the game, SDL3 provides the window and input, wgpu
-presents the frames, and Roves adds the startup screen, project icon, player profile, host API
-for <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>, Steam support and the optional
-local MCP bridge.
-</Callout>
+The desktop <DynamicLink href="/docs/player">Roves player</DynamicLink> is written in Rust and
+built on maintained libraries. Roves ships it prebuilt, so packaging a game needs no Rust or C
+toolchain.
 
-Roves is a customized, vendored copy of Servo. Most browser-engine functionality—DOM, CSS,
-layout, networking, WebGL and WebGPU—comes from Servo and its dependency libraries. Roves adds
-the application shell and the glue that turns the engine into a runtime for games.
+## Main parts
 
-## Main Roves-owned areas
+- **Chromium through CEF.** The [Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef)
+  renders and runs your game with Chromium's own rendering and JavaScript engine, so
+  Canvas, WebGL and Web Audio behave the same on Windows, macOS and Linux. Chromium's sandbox
+  stays on: your game's page runs in sandboxed renderer processes, as in Chrome.
+- **SDL3 for the window and input.** SDL3 opens the game window and handles keyboard, mouse
+  and other input before Roves hands the events to Chromium.
+- **wgpu for presenting frames.** wgpu shares Chromium's frames with the window directly on
+  the GPU through each platform's backend: Direct3D 12 on Windows, Metal on macOS and Vulkan
+  on Linux. Without a usable GPU the player falls back to Chromium's software rendering.
 
-- **JavaScript on V8:** `roves-js` adapts the JavaScript API Servo's script code expects to V8;
-  `roves-v8` holds the process-wide V8 setup (platform, foreground tasks, a few V8 APIs the
-  Rust bindings lack). Servo's WebIDL bindings run unchanged on top of `roves-js`. This is the largest
-  Roves-owned code area and the hardest one to replace with a small standalone library.
-- **Desktop shell:** SDL3 supplies windowing and input events. Roves connects those events to
-  Servo, and builds the small shell UI with egui and AccessKit.
-- **Game-facing native APIs:** `roves:`, `saves:` and `steam:` URL schemes expose app commands,
-  save files, Steam Cloud and achievements to ordinary page JavaScript. Servo handles the
-  protocol machinery; Roves defines the commands and their behavior.
-- **Game content packaging:** tar and zstd libraries provide archive and compression
-  primitives. Roves defines the boot set, archive layout, manifest and on-demand extraction.
-- **Bundle creation:** Roves' `mach bundle` code assembles platform bundles and handles game
-  content, icons and Steam libraries. A packaging library may cover standard installers while
-  leaving some Roves-specific integration in place.
+## What Roves adds
 
-Roves also integrates persistent HTTP and WebRender shader caches, uses the `keycode` crate for
-the DOM keyboard `code` table, and delegates mobile rendering to Android WebView and WKWebView.
+- **A single game window.** No toolbar, tabs or address bar; reloads and navigations away
+  from the game are blocked, and external links open in the system browser.
+- **A startup screen** that stays up until the game paints its first frame, and a failure
+  screen with an explanatory dialog if it can't start.
+- **Your project icon** for the window and the executable or app icon.
+- **A player profile** per installation that keeps `localStorage`, IndexedDB and the files
+  written through [saves](/docs/roves-api/saves).
+- **A host API** on a local same-origin address next to your game's files. The
+  <DynamicLink href="/docs/roves-api">roves-api</DynamicLink> package wraps it for your code:
+  saves, process control, system information and Steam.
+- **Content packing.** Your build is packed into a few archives that the player reads at
+  launch; see <DynamicLink href="/docs/integrations/content-packing">Content packing</DynamicLink>.
+- **Optional Steam support** in the `_steam` packages.
+- **An optional local MCP bridge** in development packages, so an AI agent can inspect and
+  drive the game; see <DynamicLink href="/docs/mcp-diagnostics">AI playtesting and diagnostics</DynamicLink>.
 
-## Looking for code to simplify
+## Mobile
 
-Potential areas to assess include standard desktop installer generation, the remaining egui
-shell UI, the custom game-content archive policy and SDL-to-DOM input conversion. These need
-different tradeoffs: an external library can cover standard packaging or a low-level primitive,
-while the Roves-specific API or policy may still need glue.
-
-The V8 adapter is large, but reducing it is an architectural migration rather than a local
-dependency swap. Some functionality has already been removed instead of replaced: the current
-shell no longer includes the former Servo devtools or WebDriver implementations.
-
-The maintainer inventory, with approximate line counts and additional detail, is in the
-[Roves source repository](https://github.com/DRincs-Productions/roves/blob/92a9be4a4e8a5f158006289150b6f27a68d745e0/docs/INVENTARIO_CODICE_ROVES.md).
-
-## V8 validation
-
-The V8 workflow validates smoke results as well as building the engine. Failed assertions,
-incomplete or inconsistent totals, unexpected skips, crashes, and missing Window identity,
-CSP or navigation checks fail the job. A browser that stays open after completing all checks
-may be stopped by the runner timeout; a timeout before the results are complete fails.
-
-Normal mode requires the Wasm checks to run. JIT-less mode explicitly skips them because the
-current prebuilt V8 has no Wasm interpreter. Headless CI may additionally allow the named
-audio-output and unavailable-GPU checks to skip; a GPU adapter request that hangs is a failure.
-Local runs reject device skips unless `V8_SMOKE_ALLOW_MISSING_DEVICES=1` is set. Select the
-engine mode with `V8_SMOKE_MODE=normal` or `V8_SMOKE_MODE=jitless`.
-
-Static module loading is being updated to return control while external sources are pending
-and between cached sources. The change is still under Rust and browser CI; compiling a source
-and linking the full module graph remain synchronous, so it is not a responsiveness guarantee.
-The headless single-document smoke is being updated to require one diagnostic log entry for
-blocked full navigation, reload and iframe operations; the browser CI has not yet run this
-assertion. A real trusted click opening the system browser and the development notice still
-require desktop verification.
-
-The current migration status and open browser-proxy checks are tracked in the engine
-[migration plan](https://github.com/DRincs-Productions/roves/blob/b41261401b3898086a070d956c0440efa6cfeb24/docs/V8_MIGRATION.md).
+On Android and iOS the native app embeds your game in the system WebView (Android WebView
+and WKWebView), so mobile web-platform support follows the engine installed on the device.
+See <DynamicLink href="/docs/mobile">Mobile</DynamicLink>.

@@ -5,8 +5,8 @@ description: Why a PlayStation-family port is realistic, and where it stands tod
 
 Rust already has real, working homebrew toolchains for Sony's PlayStation-family handhelds
 (`rust-psp` for PSP, community `vitasdk` bindings for PS Vita), which proves Rust code can
-run on this hardware family at all. Since Servo (the engine underneath Roves) is written in
-Rust top to bottom, that same portability carries over: a port is mostly about implementing
+run on this hardware family at all. Since the Roves player is written in
+Rust, that same portability carries over: a port is mostly about implementing
 Roves' native integration layer — window/surface creation, controller input, GPU setup —
 against the target console's own APIs, not about rewriting the rendering engine itself.
 Modern PlayStation hardware (PS4/PS5) additionally needs Sony's own licensed developer SDK,

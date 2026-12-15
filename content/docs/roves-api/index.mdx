@@ -17,13 +17,8 @@ shaped to feel familiar if you already know Tauri's API.
 
 Under the hood, Roves has no Tauri-style `invoke()` built in at all. The
 <DynamicLink href="/docs/player">Roves player</DynamicLink> answers plain same-origin
-`fetch()` calls on a small host API next to your game's files; the previous Servo-based
-Shell answered them on custom URL schemes (`roves:`, `saves:`, `steam:`). `roves-api` picks
-the right one automatically and wraps it in a small, ergonomic API, so the same package
-works with both and you never call these endpoints directly.
-
-Version 0.10.0 and later work with the Roves player (v0.9.0 and later) and still work with
-older Shells.
+`fetch()` calls on a small host API next to your game's files. `roves-api` wraps it in a
+small, ergonomic API, so you never call these endpoints directly.
 
 </Accordion>
 

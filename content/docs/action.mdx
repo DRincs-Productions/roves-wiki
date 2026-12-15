@@ -32,11 +32,9 @@ your own machine. You only provide your already-built web content.
   verifies it, puts your game in its `game/` folder, applies your game's icon and zips the
   result. Nothing is compiled. Standard and Steam variants exist for every platform; Windows
   also has an opt-in MCP-enabled development package.
-- **Android and iOS:** packaged with the previous
-  generation's native WebView tooling; see <DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
+- **Android and iOS:** packaged with the native WebView tooling; see <DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
 
-Use `DRincs-Productions/roves-action@v1` for the Roves player. `@v0` keeps the previous
-Servo-based desktop Shell. Upgrading from `@v0`? See [Migrating from @v0](#migrating-from-v0).
+Use `DRincs-Productions/roves-action@v1`. Upgrading from `@v0`? See [Migrating from @v0](#migrating-from-v0).
 
 <Accordions>
 
@@ -220,8 +218,8 @@ section</DynamicLink> for connecting a client.
 
 ## Migrating from @v0
 
-`@v1` packages the Roves player: it no longer compiles anything or bundles the Servo Shell
-for desktop, so every input that configured that build or bundle is gone. Passing a removed
+`@v1` packages the Roves player: it doesn't compile anything for desktop, so every input
+that configured a desktop build or bundle is gone. Passing a removed
 input makes GitHub warn about an unexpected input; it has no effect.
 
 | Removed input | Replacement |
@@ -240,4 +238,3 @@ Other changes:
 - `icon-png` is now the macOS app icon too, and `icon-ico` also feeds the window icon on
   macOS/Linux when there is no PNG. An explicit invalid icon now fails the run.
 - New: `steam`, `enable-mcp`, and the `mcp-enabled`/`icon-source` outputs.
-- `@v0` keeps the Servo desktop Shell; the Roves player is `@v1`.

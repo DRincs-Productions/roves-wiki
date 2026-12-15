@@ -58,9 +58,7 @@ interface SavesApi {
   throwing.
 - **Large saves are fine.** A save of several megabytes, such as a visual novel's save with a
   screenshot, writes quickly even when saved repeatedly. The Roves player accepts saves up to
-  32 MiB each. With the previous Shell this needs `@drincs/roves-api` 0.9.1 or later and Shell
-  `v0.7.1` or later; on an older Shell the same call still works, only slower for large
-  saves.
+  32 MiB each.
 - Every method already catches its own errors and resolves to a safe default rather than
   rejecting — a failed save shows up as `write()`/`delete()` returning `false`, not as an
   unhandled promise rejection.

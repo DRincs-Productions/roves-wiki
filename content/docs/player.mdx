@@ -3,16 +3,14 @@ title: Roves player
 description: The desktop player for Windows, macOS and Linux, built on Chromium (CEF), with persistent saves, a project icon, Steam support and an optional local MCP bridge.
 ---
 
-Since **v0.9.0**, Roves runs your game on desktop with the **Roves player**. The player
+Roves runs your game on desktop with the **Roves player**. The player
 embeds Chromium through the
 [Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef) (CEF), so your game
 gets Chromium's rendering, JavaScript engine and web-platform support on every desktop
 platform. Roves owns the window, the presentation, the startup screen and the services your
 game reaches through <DynamicLink href="/docs/roves-api">roves-api</DynamicLink>.
 
-It replaces the previous Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink> on
-desktop. Android and iOS packages are unchanged: see
-<DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
+For Android and iOS, see <DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
 
 | Platform | Architecture | Graphics |
 | --- | --- | --- |
@@ -33,7 +31,7 @@ crash stacks.
 
 ## Downloads
 
-Every engine release from v0.9.0 on publishes the player on the
+Every engine release publishes the player on the
 [Releases page](https://github.com/DRincs-Productions/roves/releases):
 
 | Asset | What it is |
@@ -49,7 +47,7 @@ inside the macOS `.app`). Before every release, each platform's player is tested
 game. You don't need to do that by hand:
 <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> and the
 <DynamicLink href="/docs/action">GitHub Action</DynamicLink> download the right asset, put
-your build in `game/` (packed into a few archives from v0.9.1, see
+your build in `game/` (packed into a few archives, see
 <DynamicLink href="/docs/integrations/content-packing">Content packing</DynamicLink>), apply
 your project icon and zip the result.
 

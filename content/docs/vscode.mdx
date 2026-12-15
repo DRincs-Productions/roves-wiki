@@ -3,12 +3,10 @@ title: VS Code Extension
 description: Roves — run your already-built project locally from VS Code, no toolchain needed.
 ---
 
-<Callout title="Runs the previous Shell" type="warn">
-The extension runs the previous Servo-based <DynamicLink href="/docs/shell">Shell</DynamicLink>.
-The v0.9.0 release replaced it on desktop with the <DynamicLink href="/docs/player">Roves
-player</DynamicLink>, whose packages have a different layout, so set `"version": "v0.7.15"` in
-your launch configuration instead of relying on `"latest"`. To try your build in the Roves
-player, download a player from the release, replace its `game/` folder with your build and
+<Callout title="Version" type="warn">
+The extension runs the <DynamicLink href="/docs/shell">Shell</DynamicLink>, so set
+`"version": "v0.7.15"` in your launch configuration instead of relying on `"latest"`. To try
+your build in the <DynamicLink href="/docs/player">Roves player</DynamicLink>, download a player from the release, replace its `game/` folder with your build and
 start it.
 </Callout>
 
@@ -97,10 +95,7 @@ shell binary, pointing its `url` field directly at your project's built `index.h
 absolute path. `bundle_launch.rs` (the part of the engine that reads this file) resolves that
 path via a plain filesystem join, and joining an *absolute* path onto anything just returns
 the absolute path unchanged — so this works without your content ever needing to be copied,
-packed, or bundled next to the shell at all. See
-<DynamicLink href="/docs/integrations/content-root">Content root & client-side routing</DynamicLink>
-for what that `launch.json`-driven boot actually does once the shell opens it
-(`game://content/`, not a raw `file://` path).
+packed, or bundled next to the shell at all.
 
 Steam App IDs go through the same `steam_appid.txt`-next-to-the-binary convention
 <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> already uses.
