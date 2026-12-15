@@ -3,16 +3,20 @@ title: Introduction
 description: What Roves is, and where to go next.
 ---
 
-**Roves** is a cross-platform shell that embeds your web game in a native app. Build your
-game with your usual web tools, then use the same build and a shared packaging workflow
-to distribute it on Windows, macOS, Linux, Android, and iOS.
+**Roves** is a cross-platform shell for web games. It embeds your web game in a native app,
+so you build with the tools you already use and distribute the same build on Windows, macOS,
+Linux, Android and iOS.
 
-On desktop, your game runs in the <DynamicLink href="/docs/player">Roves player</DynamicLink>
-(since v0.9.0): Chromium, embedded through CEF, inside a game window that Roves controls,
-with a startup screen, your project icon, persistent saves, optional Steam support and an
-optional local bridge for AI agents during development. On Android and iOS, the native app
-embeds the game in a WebView. See <DynamicLink href="/docs/mobile">Mobile</DynamicLink>
-for platform-specific setup.
+You can package your game with <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink>,
+a desktop GUI, with the <DynamicLink href="/docs/cli">command line</DynamicLink>, or from your
+own CI with the <DynamicLink href="/docs/action">GitHub Action</DynamicLink>. Roves works with
+the web game engine or rendering library you prefer, such as PixiJS, Three.js, Phaser,
+Babylon.js or PlayCanvas, and you can use a framework like React for menus and overlays.
+
+On desktop, games run in the <DynamicLink href="/docs/player">Roves player</DynamicLink>, while
+<DynamicLink href="/docs/mobile">Android and iOS</DynamicLink> get native apps. Consoles are
+still being evaluated. Along the way Roves also covers Steam integration, mods and DLC, and
+tools that let an AI agent playtest your game.
 
 <Cards>
   <Card title="Roves player" href="/docs/player">
@@ -49,16 +53,3 @@ for platform-specific setup.
     Tauri vs. Electron vs. Roves, and why this exists at all.
   </Card>
 </Cards>
-
-## What Roves is built from
-
-The desktop player is written in Rust and built on maintained libraries: Chromium through
-the [Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef) renders and
-runs your game, SDL3 opens the window and handles input, and wgpu presents Chromium's frames
-on your graphics card (Direct3D 12, Metal or Vulkan). Chromium's own sandbox keeps your game
-walled off from the rest of the system, the same way it isolates a tab in Chrome. None of
-this needs attention from you.
-
-Releases before v0.9.0 shipped a desktop <DynamicLink href="/docs/shell">Shell</DynamicLink>
-based on [Servo](https://servo.org), a web engine written in Rust. That Shell is the previous
-generation; its tooling still builds the Android and iOS packages.
