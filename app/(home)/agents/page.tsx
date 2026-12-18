@@ -69,26 +69,11 @@ const skillInstalls: { agent: string; icon?: ReactNode; command: string }[] = [
   {
     agent: 'Codex',
     icon: (
-      <>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/showcase/openai-black.svg"
-          alt=""
-          aria-hidden="true"
-          width={16}
-          height={16}
-          className="size-4 dark:hidden"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/showcase/openai-white.svg"
-          alt=""
-          aria-hidden="true"
-          width={16}
-          height={16}
-          className="hidden size-4 dark:block"
-        />
-      </>
+      <span
+        aria-hidden="true"
+        className="size-4 shrink-0 bg-current"
+        style={{ mask: 'url(/showcase/chatgpt.svg) center / contain no-repeat' }}
+      />
     ),
     command: "npx skills@latest add DRincs-Productions/roves --skill '*' --agent codex -g -y",
   },
