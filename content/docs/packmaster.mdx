@@ -105,6 +105,11 @@ alone can't tell the two apart).
   It has a cost at every launch: the player analyzes the game's effects and prepares them
   each time the game starts, using CPU time. See
   <DynamicLink href="/docs/roves-cef">Roves CEF</DynamicLink>.
+- **Advanced → Loading screen** (empty by default: the Roves loading screen): pick a
+  JavaScript or TypeScript file written with `defineSplash` to show your own logo after the
+  Roves loading, or your own loading screen. The images it imports are added to the package.
+  Needs your game's `package.json` and `@drincs/roves-api` installed in the game project. See
+  <DynamicLink href="/docs/roves-api/splash">splash</DynamicLink>.
 
 The setting from earlier Packmaster versions for choosing a local CEF player folder is gone:
 the player is always downloaded from the release Packmaster targets.

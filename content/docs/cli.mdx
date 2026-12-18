@@ -55,6 +55,7 @@ platforms, `<name>_<platform>.zip` each. The zip is what you ship.
 | `--steam-app-id <id>` | Writes `steam_appid.txt`, to test outside Steam. Needs `--steam`. |
 | `--enable-mcp` | Enable the local MCP bridge for desktop playtests or releases. Cannot be combined with `--steam`. |
 | `--precompile-effects` | Off by default. The Windows player prepares the game's CSS effects (blurs, shadows, blend modes) at every launch; costs CPU at each launch. See <DynamicLink href="/docs/roves-cef">Roves CEF</DynamicLink>. |
+| `--splash <file>` | A JavaScript or TypeScript module that controls the startup screen; its images are added to the package. Needs player v0.10.1. See <DynamicLink href="/docs/roves-api/splash">splash</DynamicLink>. |
 | `--compression-level <0-9>` | `0` (default) is the fastest in game, `9` the smallest download. See <DynamicLink href="/docs/integrations/content-packing">Content packing</DynamicLink>. |
 | `--max-archive-size <size>` | Largest asset archive, e.g. `300MB` (default) or `1GiB`. |
 | `--content-layout files` | Copy your build as loose files instead of archives. |
