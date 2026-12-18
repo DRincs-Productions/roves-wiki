@@ -85,12 +85,12 @@ alone can't tell the two apart).
   game's executable (inside `Contents/MacOS/` on macOS) for testing outside the Steam
   client. See <DynamicLink href="/docs/integrations/steam">Steam integration</DynamicLink>.
 - **Advanced → AI interaction (MCP)**: off by default. When on, every desktop package
-  (Windows, macOS and Linux) is built from the MCP-enabled development player and named
+  (Windows, macOS and Linux) is built from the MCP-enabled player and named
   `<name>_<platform>_mcp.zip`, so an AI agent or IDE connected over MCP can read the running
   game's state and console, run JavaScript in the page, click, press keys and type (needs
   Node.js 20+, see `mcp/README.md` in the package; on macOS it is inside the app, in
-  `Contents/Resources/mcp`). It can't be combined with Steam. **Never ship these packages to
-  players.** See
+  `Contents/Resources/mcp`). MCP is recommended for testing and can also be enabled in desktop releases.
+  It cannot be combined with Steam. See
   <DynamicLink href="/docs/player#local-ai-bridge-mcp-off-by-default">the player's MCP
   section</DynamicLink>.
 - **Advanced → Game content**: how your game is stored in the desktop packages. *Archives*
