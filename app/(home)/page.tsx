@@ -309,7 +309,7 @@ export default function HomePage() {
       </Section>
 
       <Section labelledBy="platforms">
-        <SectionHeading id="platforms" title="Desktop today, more to come" />
+        <SectionHeading id="platforms" title="Play across devices" />
         <Reveal items=":scope > ul > li">
           <ul className="mt-10 grid gap-4 lg:grid-cols-3">
             {platforms.map((platform) => (
