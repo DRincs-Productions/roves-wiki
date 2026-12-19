@@ -87,7 +87,7 @@ of your game build). Its **top-level code must not use the DOM**: Roves reads `n
 | `gameLoaded` | Resolves when the game page has loaded. |
 | `gameReady` | Resolves when the game is ready: loaded and, if it uses [`prepare()`](/docs/roves-api/startup), prepared. |
 | `info` | `game` (`name`, `version` from your `package.json`), `system` (operating system, architecture), `nativeMode`, `locale`, `inRoves`. |
-| `native.release()` | Removes the native screen (with `holdNative: true`). |
+| `native.release()` | Removes the native screen (with `holdNative: true`). Resolves once the game frame without it is on screen, so an animation you start next is seen from its start. |
 | `native.show({ screen, bar })` | Shows the native screen again: `screen: "configured"` (your `native` setting) or `"roves"` (the Roves screen), with or without the bar. |
 | `native.hide()` | Removes it again. |
 | `wait(ms)` | A promise resolved after `ms` milliseconds. |
@@ -129,6 +129,31 @@ export default defineSplash({
   },
 });
 ```
+
+## Smooth animations
+
+- Prepare everything while the native screen still covers the loading: decode images
+  (`await img.decode()`) and draw heavy ones once, *before* `release()`.
+- A very detailed SVG (for example a picture converted to tens of thousands of paths) is
+  drawn again by the browser while it scales or moves, which can freeze the screen for
+  seconds. Export it as PNG or WebP, or draw it once into a `<canvas>` and animate the
+  canvas:
+
+  ```ts
+  const canvas = ctx.root.querySelector("canvas")!; // sized with CSS
+  const size = Math.round(canvas.getBoundingClientRect().width * devicePixelRatio);
+  const picture = new Image();
+  picture.src = icon;
+  await picture.decode();
+  canvas.width = canvas.height = size;
+  canvas.getContext("2d")!.drawImage(picture, 0, 0, size, size);
+  await ctx.gameLoaded;
+  await ctx.native.release(); // the animation below is seen from its start
+  canvas.animate([{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "none" }], 700);
+  ```
+
+- Animate `transform` and `opacity` (the Web Animations API or CSS): they stay smooth
+  while the game loads behind the overlay.
 
 ## Limits and safety
 
