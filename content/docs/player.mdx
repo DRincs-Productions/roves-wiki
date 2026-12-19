@@ -38,7 +38,7 @@ Every engine release publishes the player on the
 | --- | --- |
 | `roves_shell_windows.zip`, `roves_shell_macos.zip`, `roves_shell_linux.zip` | The standard player for each platform. |
 | `roves_shell_windows_steam.zip`, `roves_shell_macos_steam.zip`, `roves_shell_linux_steam.zip` | The same player with Steamworks enabled (see <DynamicLink href="/docs/integrations/steam">Steam integration</DynamicLink>). |
-| `roves_shell_windows_mcp.zip`, `roves_shell_macos_mcp.zip`, `roves_shell_linux_mcp.zip` | **Development only.** The standard player with the [local MCP bridge](#local-ai-bridge-mcp-off-by-default) turned on, so AI agents can drive the game. Never ship them to players. There is no Steam + MCP package. |
+| `roves_shell_windows_mcp.zip`, `roves_shell_macos_mcp.zip`, `roves_shell_linux_mcp.zip` | The standard player with the [local MCP bridge](#local-ai-bridge-mcp-off-by-default) turned on, so AI agents can drive the game. There is no Steam + MCP package. |
 | `SHA256SUMS.txt` | Checksums of every asset above. |
 
 Each zip is the player shell only, without a game. To run your game, put its web build
@@ -231,7 +231,7 @@ would give it a different profile.
 
 ## Local AI bridge (MCP), off by default
 
-The development packages `roves_shell_windows_mcp.zip`, `roves_shell_macos_mcp.zip` and
+The MCP-enabled packages `roves_shell_windows_mcp.zip`, `roves_shell_macos_mcp.zip` and
 `roves_shell_linux_mcp.zip` add a local [MCP](https://modelcontextprotocol.io/) bridge to the
 player on Windows, macOS and Linux. Through it, an AI agent or an IDE can read the running
 game's state and console and interact with it during development and playtests, for example
@@ -245,9 +245,11 @@ bridge. Your game can check whether the bridge is running with
 <DynamicLink href="/docs/roves-api/core">`isMcpEnabled()`</DynamicLink>, for example to
 switch on development-only test hooks.
 
-<Callout type="error" title="Never ship an MCP-enabled package to players">
+<Callout type="warn" title="Using MCP in a release">
   Any program running as your user account can control the game through the bridge.
-  Only use MCP-enabled packages for development and testing.
+  MCP is recommended for testing. You can also distribute an MCP-enabled desktop release
+  so players can connect their own agents. Tell players that the package enables local
+  game control, including JavaScript execution in the game page.
 </Callout>
 
 ### Connecting a client

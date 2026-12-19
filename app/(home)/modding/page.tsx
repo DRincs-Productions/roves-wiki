@@ -92,9 +92,6 @@ export default function ModdingPage() {
               list recorded in your packaged game. Community mods need no individual registration: once enabled, every
               compatible mod loads.
             </p>
-            <p data-intro="1" className="mt-3 max-w-xl text-sm text-fd-muted-foreground">
-              Desktop only (Windows, macOS, Linux): player v0.9.2+, @drincs/roves-cli 0.6+ and @drincs/roves-api 0.11+.
-            </p>
             <div data-intro="3" className="mt-7 flex flex-wrap gap-3">
               <Link href={modsGuide} className={frameButtonClass('primary')}>
                 <BookOpen aria-hidden="true" className="size-4" />

@@ -63,8 +63,6 @@ completely under your control.
 
 </Accordions>
 
-- **Fully consistent rendering,** everywhere, because it's the literal same browser build
-  every time — no per-OS quirks to test around.
 - **Heavy.** Tens to well over a hundred megabytes per app, because every single Electron
   app ships its own private copy of Chromium (and Node) rather than sharing one with the
   OS or other apps. Startup and memory footprint pay for that too.
@@ -91,7 +89,7 @@ and one engine to test against.
 | --- | --- | --- | --- |
 | Tauri | OS's system webview | Smallest | Varies by OS/webview version |
 | Electron / NW.js | Bundled Chromium + Node | Large | Fully consistent |
-| Roves | Bundled Chromium (CEF), no Node | Large | Fully consistent |
+| Roves | Bundled Chromium (CEF), no Node | Medium | Fully consistent |
 
 If your game is a fairly standard web app and you want the smallest download, use Tauri. If
 you want a consistent Chromium on every desktop platform, packaged as a game rather than a

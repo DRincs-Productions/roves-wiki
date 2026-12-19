@@ -6,7 +6,6 @@ import {
   Code2,
   Keyboard,
   Layers,
-  ShieldAlert,
   SquareMousePointer,
 } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -22,7 +21,7 @@ import { IntroScope } from '@/components/home/motion';
 export const metadata: Metadata = {
   title: 'AI agents - Roves',
   description:
-    'Let an AI agent playtest your Roves game through the optional, development-only MCP bridge, and teach coding agents Roves with Agent Skills.',
+    'Use the optional MCP bridge to playtest your Roves game with AI agents or build games where agents can play, experiment, and learn.',
 };
 
 const skillsRepo = 'https://github.com/DRincs-Productions/roves/tree/main/skills';
@@ -70,26 +69,11 @@ const skillInstalls: { agent: string; icon?: ReactNode; command: string }[] = [
   {
     agent: 'Codex',
     icon: (
-      <>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/showcase/openai-black.svg"
-          alt=""
-          aria-hidden="true"
-          width={16}
-          height={16}
-          className="size-4 dark:hidden"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/showcase/openai-white.svg"
-          alt=""
-          aria-hidden="true"
-          width={16}
-          height={16}
-          className="hidden size-4 dark:block"
-        />
-      </>
+      <span
+        aria-hidden="true"
+        className="size-4 shrink-0 bg-current"
+        style={{ mask: 'url(/showcase/chatgpt.svg) center / contain no-repeat' }}
+      />
     ),
     command: "npx skills@latest add DRincs-Productions/roves --skill '*' --agent codex -g -y",
   },
@@ -128,7 +112,7 @@ const guides = [
     text: 'Register mcp/server.mjs in your MCP client, and how the bridge is protected.',
   },
   { href: '/docs/cli', title: 'CLI', text: 'roves bundle --enable-mcp and the other packaging options.' },
-  { href: '/docs/action', title: 'GitHub Action', text: "enable-mcp: 'true' for development packages in CI." },
+  { href: '/docs/action', title: 'GitHub Action', text: "Build a package with the MCP bridge using enable-mcp: 'true'." },
 ];
 
 export default function AgentsPage() {
@@ -140,12 +124,12 @@ export default function AgentsPage() {
         <IntroScope className={heroGridClass}>
           <div className="min-w-0">
             <h1 id="agents-title" data-intro="0" className="max-w-xl text-4xl text-fd-foreground sm:text-5xl lg:text-6xl">
-              Let an AI agent playtest your game
+              Build games AI agents can play
             </h1>
             <p data-intro="1" className="mt-5 max-w-xl text-base text-fd-muted-foreground sm:text-lg">
-              Enable the optional MCP bridge to let an AI agent playtest your Roves game locally. Like a browser
-              automation tool, it can see the game through screenshots, inspect its interface, and interact directly by
-              clicking, pressing keys, and typing.
+              With the optional MCP bridge, AI agents can explore your game, interact with it, and see what happens.
+              Ask an agent to playtest a quest, or design a puzzle where agents learn the rules by trying moves and
+              observing the results.
             </p>
             <div data-intro="3" className="mt-7 flex flex-wrap gap-3">
               <Link href="/docs/mcp-diagnostics" className={frameButtonClass('primary')}>
@@ -167,7 +151,7 @@ export default function AgentsPage() {
 
       <Section labelledBy="setup">
         <SectionHeading id="setup" title="Set up the bridge">
-          Package a development build with the bridge, then register its mcp/server.mjs in your MCP client.
+          Package your game with the bridge, then register its mcp/server.mjs in your MCP client.
         </SectionHeading>
         <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
           <li className="min-w-0">
@@ -175,7 +159,7 @@ export default function AgentsPage() {
             <CopyCommand command="npm install -g @drincs/roves-cli" label="Install the Roves CLI" />
           </li>
           <li className="min-w-0">
-            <p className="mb-2 text-sm font-medium text-fd-foreground">Package a development build with the bridge</p>
+            <p className="mb-2 text-sm font-medium text-fd-foreground">Package your game with the MCP bridge</p>
             <CopyCommand command="roves bundle -c dist --enable-mcp" label="Package an MCP-enabled build" />
           </li>
         </ol>
@@ -183,20 +167,11 @@ export default function AgentsPage() {
           Or use Packmaster&apos;s <strong className="text-fd-foreground">AI interaction (MCP)</strong> option, or{' '}
           <code>enable-mcp: &apos;true&apos;</code> in the GitHub Action.
         </p>
-
-        <Frame size="sm" role="note" className="mt-6 flex items-start gap-3 p-4 text-sm">
-          <ShieldAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[var(--roves-edge)]" />
-          <p className="text-fd-muted-foreground">
-            <strong className="text-fd-foreground">Development only.</strong> Any program running as your user account
-            can control the game through the bridge. Never ship an MCP-enabled build to players; standard and Steam
-            packages never contain it.
-          </p>
-        </Frame>
       </Section>
 
       <Section labelledBy="capabilities">
         <SectionHeading id="capabilities" title="See, play and inspect">
-          Text costs an AI model far fewer tokens than images, so a good agent reads first and looks when it matters.
+          Agents can read the interface, use the game’s controls, and check how the game responds to their actions.
         </SectionHeading>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {capabilities.map((item) => (

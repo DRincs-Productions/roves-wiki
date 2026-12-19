@@ -37,6 +37,9 @@ await prepare(async () => {
 You do not need to declare anything: when you package the game, `roves bundle` finds the
 `prepare()` call in the build and tells the player to wait for it.
 
+With a custom startup screen (<DynamicLink href="/docs/roves-api/splash">splash</DynamicLink>),
+the preparation runs under your splash instead: its `gameReady` waits for `prepare()`.
+
 <Callout title="Keep it short" type="info">
 It runs at every launch: every millisecond here is a longer startup.
 </Callout>

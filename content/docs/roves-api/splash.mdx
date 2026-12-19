@@ -1,0 +1,143 @@
+---
+title: splash
+description: A custom startup screen — keep the Roves loading screen, show your own logo after it, or replace it completely.
+---
+
+<Callout title="Not released yet" type="warn">
+`@drincs/roves-api/splash`, the `--splash` option and the player support are in development.
+They need `@drincs/roves-api` 0.13.0 and desktop player v0.10.1 or later.
+</Callout>
+
+## What it is for
+
+Every Roves game starts on the Roves startup screen: the logo, the "Roves" wordmark and a
+loading bar, shown until the game has loaded and drawn its first frame. With a **splash
+module** you take over that first screen:
+
+- keep the Roves screen while the game loads, then show your studio logo before the game;
+- replace the Roves screen with a plain colour or your own image;
+- or draw a completely different loading screen in HTML, with your own animation and the
+  real loading state.
+
+The splash is one JavaScript or TypeScript file in your project. You select it when you
+package the game: `roves bundle --splash`, the `splash` input of the GitHub Action, or
+**Advanced → Loading screen** in Packmaster. The images it imports are added to the package.
+
+## Two layers
+
+The startup has two moments, and the splash controls both:
+
+1. **The native screen.** For the first fraction of a second (until Chromium has drawn the
+   page) nothing written in HTML can be on screen. The player draws this screen itself, and
+   `native` chooses what it shows:
+   - `{ mode: "roves" }` (default): the usual Roves screen;
+   - `{ mode: "background", background: "#101820", bar: false }`: a plain colour, optionally
+     with the Roves loading bar;
+   - `{ mode: "image", image: "./splash/boot.png", background: "#000000", bar: true }`: your
+     PNG centred on the colour (at most 1024 px on its longest side after packaging; larger
+     images are scaled down).
+2. **Your overlay.** As soon as the page is running, `show(ctx)` draws in a full-window layer
+   above the game. The game loads underneath; it receives no input until the splash ends.
+
+By default the native screen gives way to your overlay as soon as it is drawn. With
+`holdNative: true` the native screen stays until you call `ctx.native.release()`.
+
+## A splash module
+
+```ts
+// splash.ts
+import { defineSplash } from "@drincs/roves-api/splash";
+import studioLogo from "./splash/studio.png"; // copied into the package
+
+export default defineSplash({
+  native: { mode: "roves" },
+  async show(ctx) {
+    ctx.root.innerHTML = `
+      <style>
+        :host { display: grid; place-items: center; background: #000; }
+        img { width: 40vmin; opacity: 0; transition: opacity 600ms; }
+      </style>
+      <img src="${studioLogo}" alt="">`;
+    const img = ctx.root.querySelector("img")!;
+    requestAnimationFrame(() => (img.style.opacity = "1"));
+
+    await Promise.all([ctx.gameReady, ctx.wait(2000)]);
+    await ctx.finish({ fadeMs: 400 });
+  },
+});
+```
+
+```bash
+npm install @drincs/roves-api
+roves bundle -c dist --splash ./splash.ts
+```
+
+The file is bundled on its own (TypeScript and `import`s work, and it does not need to be part
+of your game build). Its **top-level code must not use the DOM**: Roves reads `native` and
+`holdNative` while packaging, outside a browser. Everything visual goes inside `show`.
+
+## The context (`ctx`)
+
+| Member | What it is |
+| --- | --- |
+| `root` | The shadow root of the overlay: your HTML and CSS go here, isolated from the game's styles. `:host` is the full-window layer. |
+| `host` | The overlay element itself. |
+| `state` | The loading state now: `phase` (`loading`, `loaded`, `preparing`, `ready`), `readyState`, `elapsedMs`, `resources` (`loaded` files and `bytes` so far), `native` (`shown` or `released`). |
+| `on("state", fn)` | Calls `fn` at every change of `state`; returns a function that stops it. |
+| `gameLoaded` | Resolves when the game page has loaded. |
+| `gameReady` | Resolves when the game is ready: loaded and, if it uses [`prepare()`](/docs/roves-api/startup), prepared. |
+| `info` | `game` (`name`, `version` from your `package.json`), `system` (operating system, architecture), `nativeMode`, `locale`, `inRoves`. |
+| `native.release()` | Removes the native screen (with `holdNative: true`). |
+| `native.show({ screen, bar })` | Shows the native screen again: `screen: "configured"` (your `native` setting) or `"roves"` (the Roves screen), with or without the bar. |
+| `native.hide()` | Removes it again. |
+| `wait(ms)` | A promise resolved after `ms` milliseconds. |
+| `finish({ fadeMs })` | Ends the splash, fading the overlay out. Returning from `show` does the same without a fade. |
+| `signal` | An `AbortSignal` aborted when the splash ends: pass it to your listeners and requests. |
+
+## Examples
+
+**Roves screen, then your logo:**
+
+```ts
+export default defineSplash({
+  native: { mode: "roves" },
+  holdNative: true,
+  async show(ctx) {
+    ctx.root.innerHTML = `<style>:host{display:grid;place-items:center;background:#000}</style>
+      <img src="${logo}" alt="" style="width:40vmin">`;
+    await ctx.gameLoaded;      // the Roves screen covers the loading
+    await ctx.native.release(); // now your logo
+    await Promise.all([ctx.gameReady, ctx.wait(1500)]);
+    await ctx.finish({ fadeMs: 300 });
+  },
+});
+```
+
+**Your own loading screen with progress:**
+
+```ts
+export default defineSplash({
+  native: { mode: "background", background: "#0b0b14" },
+  async show(ctx) {
+    ctx.root.innerHTML = `<style>:host{display:grid;place-items:center;background:#0b0b14;color:#fff;font:16px sans-serif}</style>
+      <p>Loading…</p>`;
+    const text = ctx.root.querySelector("p")!;
+    ctx.on("state", (s) => {
+      text.textContent = `Loading… ${s.resources.loaded} files`;
+    });
+    await ctx.gameReady;
+  },
+});
+```
+
+## Limits and safety
+
+- The splash ends at the latest 30 seconds after the game is ready, even if `show` never
+  returns. Keep long work (a big download) in the game with its own progress screen.
+- If the module fails to load or `show` throws, the splash ends and the game is shown.
+- If the overlay does not appear within 5 seconds, the player removes the native screen
+  anyway; a `holdNative` screen gives way after 30 seconds without `release()`.
+- Keyboard, mouse and touch go only to the overlay while it is shown.
+- A splash adds a `roves-splash/` folder to the package: your game build must not have a
+  folder with that name.
+- In a browser and on mobile, the splash module is not used.
