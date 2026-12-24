@@ -66,6 +66,12 @@ your project icon and zip the result.
 - **A startup screen** with the Roves logo and wordmark stays up until your game has loaded
   and painted its first frame, so players never see a blank white or black window. Input
   reaches the game from that moment.
+- **Frames follow the display** (Windows, from v0.10.2): with a GPU, `requestAnimationFrame`
+  runs in step with the window's monitor and at its refresh rate, so fewer frames are dropped
+  or shown twice. On a 120 or 144 Hz monitor your game gets 120 or 144 callbacks per second,
+  as in Chrome: move things by elapsed time (the callback's timestamp or your engine's delta
+  time), not by a fixed amount per frame. Earlier versions,
+  and the macOS and Linux players, run at 60 frames per second at most.
 - **Your project icon** is used for the window (title bar, taskbar, Dock) and, on Windows
   and macOS, for the executable or app icon. The icon comes from your game's `icon.png`,
   else `icon.ico` or `favicon.ico` at the root of your build. Without one, the Roves icon
