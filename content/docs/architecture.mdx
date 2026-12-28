@@ -15,9 +15,11 @@ toolchain.
   stays on: your game's page runs in sandboxed renderer processes, as in Chrome.
 - **SDL3 for the window and input.** SDL3 opens the game window and handles keyboard, mouse
   and other input before Roves hands the events to Chromium.
-- **wgpu for presenting frames.** wgpu shares Chromium's frames with the window directly on
-  the GPU through each platform's backend: Direct3D 12 on Windows, Metal on macOS and Vulkan
-  on Linux. Without a usable GPU the player falls back to Chromium's software rendering.
+- **wgpu for presenting frames.** On Windows (from v0.10.3, except in the Steam package)
+  Chromium presents the game itself and wgpu only draws the startup screen. Elsewhere wgpu
+  shares Chromium's frames with the window directly on the GPU through each platform's backend:
+  Direct3D 12 on Windows, Metal on macOS and Vulkan on Linux. Without a usable GPU the player
+  falls back to Chromium's software rendering.
 
 ## What Roves adds
 

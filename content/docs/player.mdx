@@ -72,6 +72,11 @@ your project icon and zip the result.
   as in Chrome: move things by elapsed time (the callback's timestamp or your engine's delta
   time), not by a fixed amount per frame. Earlier versions,
   and the macOS and Linux players, run at 60 frames per second at most.
+- **Direct display** (Windows, from v0.10.3): Chromium draws straight into the game window, as in
+  Chrome, so keys and clicks show their effect sooner and the game uses less CPU. The Steam
+  package and the macOS and Linux players still draw each frame through the player. Starting
+  the game with `--roves-view=offscreen` brings the earlier behavior back on Windows, for
+  example to compare the two or if a graphics driver or an overlay has trouble with it.
 - **Your project icon** is used for the window (title bar, taskbar, Dock) and, on Windows
   and macOS, for the executable or app icon. The icon comes from your game's `icon.png`,
   else `icon.ico` or `favicon.ico` at the root of your build. Without one, the Roves icon
@@ -191,7 +196,8 @@ Limits:
 
 The player is designed to run on almost any desktop PC from the last several years.
 
-- **With a GPU**, the player shares Chromium's frames with its window directly on the GPU
+- **With a GPU**, Chromium draws directly into the game window (Windows, from v0.10.3), or the
+  player shares Chromium's frames with its window on the GPU
   (Direct3D 12, Metal or Vulkan), with no CPU copy.
 - **Without a usable GPU**, or where GPU frame sharing isn't available, the player switches
   to Chromium's **software rendering** automatically. This covers PCs without a GPU driver,
