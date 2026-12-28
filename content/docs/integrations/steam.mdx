@@ -34,6 +34,41 @@ need a separate non-Steam build for them. On Linux and Steam Deck, ship the nati
 build (see <DynamicLink href="/docs/player#device-compatibility">Device
 compatibility</DynamicLink>).
 
+## Test with the real Steam client
+
+You can check the Steam functions and the overlay on your PC before your game is on Steam, with
+**Spacewar**, Valve's free test app (App ID `480`).
+
+1. **Update Steam and sign in.** If Steam has been open for a long time, use **Steam → Exit** and
+   start it again, so that it installs its update. Any account works.
+2. **Add Spacewar to your account.** It can't be found by searching the store: press **Win+R**
+   (or use your browser's address bar), enter `steam://install/480` and confirm. It then appears
+   in your **Library** as "Spacewar". You don't need to start it.
+3. **Turn the overlay on** in **Steam → Settings → In Game**.
+4. **Build your game with the test App ID**, for example with the CLI:
+
+   ```bash
+   roves bundle -c dist -p windows --steam --steam-app-id 480
+   ```
+
+5. **Start the game's executable** from the extracted package while Steam is running, and press
+   **Shift+Tab**. The overlay opens over the game and shows "Spacewar"; Shift+Tab closes it.
+
+While the game runs, your friends can see you playing Spacewar. With App ID `480` your game sees
+Spacewar's achievements and statistics, not its own: use your own App ID, with an account that
+owns your app, to test those. You can uninstall Spacewar from the Library afterwards.
+
+Use `480` only for tests. Don't upload a `steam_appid.txt` to Steam: Steam sets the App ID itself.
+
+**If Steam isn't available in the game**, check these first:
+
+| What you see | Usual cause |
+| --- | --- |
+| `steam.isAvailable()` is `false` and Steam is closed or signed out | Start Steam and sign in, then restart the game. |
+| `false` although Steam is running and signed in | The account doesn't have the app in `steam_appid.txt`: install Spacewar as above. |
+| Still `false` with an old Steam installation | The Steam client is older than the library in the package: exit Steam fully and start it again to update it. |
+| Steam works but the overlay doesn't open | The overlay is off in Steam's settings, or the game isn't the active window. |
+
 ## Using it from your game
 
 ```ts
