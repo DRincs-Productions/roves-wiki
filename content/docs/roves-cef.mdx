@@ -102,6 +102,26 @@ The Roves CEF addresses it:
   typical UI with animated dialogs did not need it; turn it on only if your game still
   stutters the first time it shows a heavy effect.
 
+## Video and audio formats
+
+The desktop player plays open formats only. A file's extension is not enough: what counts is
+the codec inside it.
+
+| File | In the player |
+| --- | --- |
+| WebM with VP8, VP9 or AV1 video | Plays |
+| MP4 with AV1 video and Opus audio | Plays |
+| MP4 with H.264 or HEVC video, or AAC audio (most MP4 files) | Does not play |
+
+The usual MP4 plays in Chrome but not in the player, because H.264 and AAC need patent
+licenses. Convert those files once, for example with [FFmpeg](https://ffmpeg.org/):
+
+```bash
+ffmpeg -i intro.mp4 -c:v libvpx-vp9 -crf 32 -b:v 0 -c:a libopus intro.webm
+```
+
+Then use `intro.webm` in the game, for example in a `<video>` element or a Pixi'VN video.
+
 ## Source and licenses
 
 Roves CEF is built from public forks of
