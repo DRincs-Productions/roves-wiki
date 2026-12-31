@@ -80,6 +80,16 @@ your project icon and zip the result.
   example to compare the two or if a graphics driver or an overlay has trouble with it.
 - **No background slowdown** (Windows 11, from v0.10.4): the player asks Windows not to slow
   the game down as a background program, which could make frames uneven.
+- **Real full screen, and the window as the player left it** (from v0.10.5):
+  `element.requestFullscreen()` and `document.exitFullscreen()` move the whole window in and
+  out of full screen (before, the page only filled the window). The next launch opens with the
+  same size, position, maximized state and full screen, from the startup screen on. The player
+  has no full-screen key of its own: give your game a button or a key for it. After a launch
+  in full screen `document.fullscreenElement` is the page's root element, so your button can
+  show the right state.
+- **The fastest GPU** (Windows, from v0.10.5): on a computer with two GPUs, such as many
+  laptops, the player asks for the more powerful one. Integrated GPUs work too. To use the
+  power-saving one, start the game with `--force_low_power_gpu`.
 - **Your project icon** is used for the window (title bar, taskbar, Dock) and, on Windows
   and macOS, for the executable or app icon. The icon comes from your game's `icon.png`,
   else `icon.ico` or `favicon.ico` at the root of your build. Without one, the Roves icon
@@ -90,6 +100,10 @@ your project icon and zip the result.
   player profile and survive restarts. See [Saves](#saves-one-profile-per-installation).
 - **The Chromium sandbox stays on** on every platform. Your game's page runs in sandboxed
   renderer processes, as in Chrome.
+
+On a slow start, for example the first one after switching on a busy computer, versions up to
+v0.10.4 could open the game without the roves-api host services or show the failure screen;
+from v0.10.5 the player waits.
 
 If the game can't start (the page fails to load, the renderer crashes or no frame arrives),
 the startup screen turns into a failure screen and a dialog explains the problem.

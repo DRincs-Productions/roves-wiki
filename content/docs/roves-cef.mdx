@@ -97,10 +97,10 @@ The Roves CEF addresses it:
   the **Precompiled effects** switch in Packmaster's advanced settings. `roves bundle` then
   writes the CSS effects it finds in the build to `game/roves-effects.json`. It is off by
   default because it has a cost at every launch: the player analyzes the game's effects and
-  prepares them each time the game starts, using CPU time (on a test PC about 2.4 s of
-  background work after an install and 0.6 s afterwards). With the zero-blur fix above, a
-  typical UI with animated dialogs did not need it; turn it on only if your game still
-  stutters the first time it shows a heavy effect.
+  prepares them each time the game starts, using CPU time in the background. The cost grows
+  with the number of different effects, and is highest at the first launch after an install.
+  With the zero-blur fix above, a typical UI with animated dialogs did not need it; turn it
+  on only if your game still stutters the first time it shows a heavy effect.
 
 ## Video and audio formats
 
