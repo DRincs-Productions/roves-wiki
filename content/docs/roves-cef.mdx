@@ -30,14 +30,13 @@ application around the page.
 | Area | Roves CEF |
 | --- | --- |
 | Versions | CEF 154.0.34 and Chromium 154.0.8037.98, the same as the official build; the Roves build number is added (`154.0.34+roves.N`) |
-| Web APIs | All of Chromium's, unchanged |
-| Removed | WebXR/VR device support (the WebXR API stays and reports no device), local network device discovery (mDNS) and media remoting, page "paint preview", RAR scanning of downloads, Chromium's test-only code |
+| Web APIs | All of Chromium's. From v0.10.5 persistent storage and MIDI access are granted to the game without a prompt |
+| Removed | From v0.10.5, the whole Chrome browser application: the engine starts on Chromium's content layer alone. In every version: WebXR/VR device support (the WebXR API stays and reports no device), local network device discovery (mDNS) and media remoting, page "paint preview", RAR scanning of downloads, Chromium's test-only code |
 | Behaviour | Chromium's experimental test configurations are off, as in Google's own release builds (they broke the sandbox of the player's helper processes) |
 | Added | Opening animations that start from a zero blur run smoothly at the first opening; optional precompiling of the GPU pipelines of a game's CSS effects at startup (see [First launch](#first-launch-and-gpu-pipelines)) |
-| Build type | Release build without link-time optimization and profile-guided optimization (see the comparison below) |
+| Build type | Release build; from v0.10.5 with profile-guided optimization (Chrome's own profiles), without link-time optimization |
 
-More removals are planned (PDF viewer and printing, DRM video, browser UI strings); this
-page lists them as they ship.
+More removals are planned; this page lists them as they ship.
 
 ## Platforms
 
@@ -49,7 +48,33 @@ page lists them as they ship.
 
 Android and iOS packages do not use CEF; see <DynamicLink href="/docs/mobile">Mobile</DynamicLink>.
 
+## What v0.10.5 changed
+
+From v0.10.5 the engine no longer contains the Chrome browser application, and it is built with
+profile-guided optimization. Download sizes of the standard packages (MB, decimal):
+
+| Platform | v0.10.4 | v0.10.5 |
+| --- | ---: | ---: |
+| Windows x64 | 192.6 MB | 128.7 MB |
+| macOS arm64 | 179.7 MB | 117.0 MB |
+| Linux x64 | 175.9 MB | 108.4 MB |
+
+On Windows, visual-novel-template was compared on the same GTX 1050 PC with two engine builds
+that differ in the Chrome part only:
+
+| Windows metric | With Chrome | Without Chrome |
+| --- | ---: | ---: |
+| Player folder on disk | 419 MB | 289 MB |
+| Private memory, menu | 287 MB | 255 MB |
+| Private memory, start of the story | 424 MB | 399 MB |
+| Game visible after a warm start | 1.40 s | 1.24 s |
+
+Speed and smoothness were the same within the variation between runs. Memory and speed were
+not measured on macOS and Linux.
+
 ## Comparison with the official CEF
+
+This comparison is from v0.10.0, before the changes above.
 
 Download sizes compare the standard v0.9.3 packages with the v0.10.0 release candidate
 (MB, decimal).
