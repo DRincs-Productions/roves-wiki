@@ -90,6 +90,12 @@ your project icon and zip the result.
 - **The fastest GPU** (Windows, from v0.10.5): on a computer with two GPUs, such as many
   laptops, the player asks for the more powerful one. Integrated GPUs work too. To use the
   power-saving one, start the game with `--force_low_power_gpu`.
+- **The player's language** (from v0.10.6): `navigator.language` and `navigator.languages` are
+  those of the operating system, so a translated game that detects the language, for example
+  with i18next's browser language detector, starts in the player's own. Before, they were always
+  English. A language the player picked in your game's settings still wins if your game saves it
+  and reads it first. To try a translation, start the game with the environment variable
+  `SDL_PREFERRED_LOCALES` set, for example to `ja_JP`.
 - **Your project icon** is used for the window (title bar, taskbar, Dock) and, on Windows
   and macOS, for the executable or app icon. The icon comes from your game's `icon.png`,
   else `icon.ico` or `favicon.ico` at the root of your build. Without one, the Roves icon
