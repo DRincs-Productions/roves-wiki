@@ -47,7 +47,7 @@ platforms, `<name>_<platform>.zip` each. The zip is what you ship.
 | ------ | ------------ |
 | `-c, --content-dir <dir>` | Your built game, with `index.html` at its root (required). |
 | `-p, --platform <list>` | `windows`, `macos`, `linux`; repeat it or use commas. Default: this computer's. |
-| `-n, --name <name>` | Name of the zip and of the folder inside it (default `roves-game`). |
+| `-n, --name <name>` | Name of the zip and of the folder inside it (default: the `name` in the game's `package.json`, without its scope). |
 | `-o, --out-dir <dir>` | Where the packages are written (default: the current folder). |
 | `--icon-png <file>` | Square PNG icon, 16-2048 px. Default: `icon.png` in your build. |
 | `--icon-ico <file>` | Windows `.ico` for `play.exe`. Default: made from the PNG. |
