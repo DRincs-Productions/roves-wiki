@@ -56,6 +56,8 @@ platforms, `<name>_<platform>.zip` each. The zip is what you ship.
 | `--enable-mcp` | Enable the local MCP bridge for desktop playtests or releases. Cannot be combined with `--steam`. |
 | `--precompile-effects` | Off by default. The Windows player prepares the game's CSS effects (blurs, shadows, blend modes) at every launch; costs CPU at each launch. See <DynamicLink href="/docs/roves-cef">Roves CEF</DynamicLink>. |
 | `--splash <file>` | A JavaScript or TypeScript module that controls the startup screen; its images are added to the package. Default: `roves.splash` in your `package.json`. Needs player v0.10.1. See <DynamicLink href="/docs/roves-api/splash">splash</DynamicLink>. |
+| `--install-ffmpeg` | If your game has MP4 files to convert and ffmpeg is missing, install it without asking. See <DynamicLink href="/docs/roves-cef#mp4-files">MP4 files</DynamicLink>. |
+| `--no-convert-mp4` | Package MP4 files as they are; most of them don't play. |
 | `--no-splash` | Ignore the startup screen of your `package.json`. |
 | `--compression-level <0-9>` | `0` (default) is the fastest in game, `9` the smallest download. See <DynamicLink href="/docs/integrations/content-packing">Content packing</DynamicLink>. |
 | `--max-archive-size <size>` | Largest asset archive, e.g. `300MB` (default) or `1GiB`. |

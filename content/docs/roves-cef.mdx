@@ -138,14 +138,45 @@ the codec inside it.
 | MP4 with AV1 video and Opus audio | Plays |
 | MP4 with H.264 or HEVC video, or AAC audio (most MP4 files) | Does not play |
 
-The usual MP4 plays in Chrome but not in the player, because H.264 and AAC need patent
-licenses. Convert those files once, for example with [FFmpeg](https://ffmpeg.org/):
+### MP4 files
 
-```bash
-ffmpeg -i intro.mp4 -c:v libvpx-vp9 -crf 32 -b:v 0 -c:a libopus intro.webm
+The usual MP4 plays in Chrome but not in the player, because H.264 and AAC need patent
+licenses. **We don't recommend MP4 for games.** Convert your media to the best format when you
+build the game, for example with [AssetPack](https://pixijs.io/assetpack/), which the Pixi'VN
+templates already use for their images:
+
+```ts
+import { ffmpeg } from "@assetpack/core/ffmpeg";
+
+// in the `pipes` of .assetpack.ts
+ffmpeg({
+    inputs: [".mp4"],
+    outputs: [
+        {
+            formats: [".webm"],
+            recompress: false,
+            options: {
+                videoCodec: "libvpx-vp9",
+                audioCodec: "libopus",
+                outputOptions: ["-crf 30", "-b:v 0", "-row-mt 1"],
+            },
+        },
+    ],
+}),
 ```
 
 Then use `intro.webm` in the game, for example in a `<video>` element or a Pixi'VN video.
+
+If your build still has MP4 files, Roves converts them while it makes the desktop package:
+
+- **Roves CLI**: `roves bundle` shows a warning and asks to install ffmpeg if it is missing. In
+  a script, add `--install-ffmpeg`.
+- **Packmaster**: it lists the files and offers to install ffmpeg and convert them.
+- **GitHub Action**: it converts them by itself and shows a warning in the run.
+
+The files keep their names, so your game's code doesn't change, and your build folder isn't
+touched. The conversion loses a little quality, and long videos can take some minutes; a file
+that didn't change is not converted again on the same computer.
 
 ## Source and licenses
 
