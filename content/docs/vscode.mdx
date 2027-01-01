@@ -4,15 +4,15 @@ description: Roves — run your already-built project locally from VS Code, no t
 ---
 
 <Callout title="Version" type="warn">
-The extension runs the <DynamicLink href="/docs/shell">Shell</DynamicLink>, so set
-`"version": "v0.7.15"` in your launch configuration instead of relying on `"latest"`. To try
-your build in the <DynamicLink href="/docs/player">Roves player</DynamicLink>, download a player from the release, replace its `game/` folder with your build and
-start it.
+This page describes the extension 0.3.0 and later, which runs the
+<DynamicLink href="/docs/player">Roves player</DynamicLink>. Older versions of the extension
+cannot run it: update the extension, and remove `windowSize` and any `version` before v0.9.0
+from your launch configuration.
 </Callout>
 
 [**Roves**](https://marketplace.visualstudio.com/items?itemName=DRincs-Productions.roves-run)
 is a VS Code extension that runs a web project you've already built locally with the Roves
-shell, straight from VS Code's own **Run and Debug** UI — no Rust or Python toolchain, and
+player, straight from VS Code's own **Run and Debug** UI — no Rust or Python toolchain, and
 nothing added to your project. It's the fastest way to try a change in the real engine during
 development, without reaching for
 <DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> or
@@ -82,40 +82,41 @@ Press `F5` (or **Run and Debug** → select the configuration → the ▷ button
 this downloads the right `roves_shell_<platform>[_steam].zip` release asset for your OS from
 [Roves' GitHub releases](https://github.com/DRincs-Productions/roves/releases), showing
 progress in the status bar, and caches it in VS Code's own extension storage — never inside
-your workspace. Every following run reuses that cached shell instantly, unless you change the
+your workspace. Every following run reuses that player, unless you change the
 configured version.
 
 Stop it from the debug toolbar's stop button, same as any other debug session. Output (the
-shell's own stdout/stderr) streams into the Debug Console.
+player's own stdout/stderr) streams into the Debug Console.
 
-## How it works
+## What runs
 
-No `mach bundle`, no packing — the extension writes a small `launch.json` next to the cached
-shell binary, pointing its `url` field directly at your project's built `index.html` by
-absolute path. `bundle_launch.rs` (the part of the engine that reads this file) resolves that
-path via a plain filesystem join, and joining an *absolute* path onto anything just returns
-the absolute path unchanged — so this works without your content ever needing to be copied,
-packed, or bundled next to the shell at all.
+The game runs as in a real package: same player, same window icon (`icon.png` of your build),
+and the same <DynamicLink href="/docs/roves-api/splash">startup screen</DynamicLink> when your
+`package.json` declares one:
 
-Steam App IDs go through the same `steam_appid.txt`-next-to-the-binary convention
-<DynamicLink href="/docs/packmaster">Packmaster</DynamicLink> already uses.
+```json
+// package.json
+"roves": {
+  "splash": "./splash/splash.ts"
+}
+```
+
+At every launch your build is copied into the cached player, so only the first launch takes
+longer. Saves are kept between launches. DLC and mods are not added: package the game with the
+<DynamicLink href="/docs/cli">CLI</DynamicLink> to test them.
 
 ## Launch configuration properties
 
 | Property | Default | Description |
 | --- | --- | --- |
 | `distFolder` | `"dist"` | Folder (relative to the workspace root) containing your built `index.html`. |
-| `version` | `"latest"` | Shell version to run, e.g. `"v0.4.7"`. `"latest"` always resolves to the newest published release. |
-| `steam` | `false` | Run the Steam-enabled shell variant instead of the plain one. |
+| `version` | `"latest"` | Player version to run, e.g. `"v0.10.5"` or `"v0.10.x"`. `"latest"` is the newest published patch of the version the extension was made for. |
+| `steam` | `false` | Run the Steam-enabled player instead of the plain one. |
 | `steamAppId` | `""` | Steam App ID to run with. Only used when `steam` is enabled. |
-| `windowSize` | `"1280x720"` | Initial window size, as `<width>x<height>`. |
-| `extraArgs` | `[]` | Extra command-line arguments passed through to the shell on launch. |
+| `extraArgs` | `[]` | Extra command-line arguments passed through to the player on launch. |
 
 ## Known limitations
 
-- Only runs a **loose (uncompressed)** build — it doesn't pack content the way
-  `mach bundle --content-compress=auto` does. Not needed for a local dev loop, and not
-  something a real bundle for distribution should skip — use Packmaster or the Action for that.
-- Downloaded shells are cached per version/platform/Steam-variant and never cleaned up
+- Downloaded players are cached per version/platform/Steam-variant and never cleaned up
   automatically — delete old ones yourself from the extension's storage folder if you want the
   disk space back.

@@ -3,9 +3,8 @@ title: splash
 description: A custom startup screen — keep the Roves loading screen, show your own logo after it, or replace it completely.
 ---
 
-<Callout title="Not released yet" type="warn">
-`@drincs/roves-api/splash`, the `--splash` option and the player support are in development.
-They need `@drincs/roves-api` 0.13.0 and desktop player v0.10.1 or later.
+<Callout title="Requirements" type="info">
+`@drincs/roves-api` 0.13.0 and desktop player v0.10.1 or later. Mobile and browsers ignore it.
 </Callout>
 
 ## What it is for
@@ -19,9 +18,20 @@ module** you take over that first screen:
 - or draw a completely different loading screen in HTML, with your own animation and the
   real loading state.
 
-The splash is one JavaScript or TypeScript file in your project. You select it when you
-package the game: `roves bundle --splash`, the `splash` input of the GitHub Action, or
-**Advanced → Loading screen** in Packmaster. The images it imports are added to the package.
+The splash is one JavaScript or TypeScript file in your project. Declare it in your
+`package.json`, and every tool that packages or runs the game uses it: `roves bundle`, the
+GitHub Action, Packmaster and the VS Code extension. The images it imports are added to the
+package.
+
+```json
+// package.json
+"roves": {
+  "splash": "./splash/splash.ts"
+}
+```
+
+The path is relative to the `package.json`. This needs `@drincs/roves-cli` 0.10.0 and the VS
+Code extension 0.3.0 or later.
 
 ## Two layers
 
@@ -45,9 +55,9 @@ By default the native screen gives way to your overlay as soon as it is drawn. W
 ## A splash module
 
 ```ts
-// splash.ts
+// splash/splash.ts
 import { defineSplash } from "@drincs/roves-api/splash";
-import studioLogo from "./splash/studio.png"; // copied into the package
+import studioLogo from "./studio.png"; // copied into the package
 
 export default defineSplash({
   native: { mode: "roves" },
@@ -69,8 +79,12 @@ export default defineSplash({
 
 ```bash
 npm install @drincs/roves-api
-roves bundle -c dist --splash ./splash.ts
+roves bundle -c dist
 ```
+
+To use another file for one package, pass it explicitly: `roves bundle --splash <file>`, the
+`splash` input of the GitHub Action, or **Advanced → Loading screen** in Packmaster.
+`roves bundle --no-splash` packages the game with the plain Roves screen.
 
 The file is bundled on its own (TypeScript and `import`s work, and it does not need to be part
 of your game build). Its **top-level code must not use the DOM**: Roves reads `native` and
