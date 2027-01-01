@@ -143,7 +143,9 @@ the codec inside it.
 The usual MP4 plays in Chrome but not in the player, because H.264 and AAC need patent
 licenses. **We don't recommend MP4 for games.** Convert your media to the best format when you
 build the game, for example with [AssetPack](https://pixijs.io/assetpack/), which the Pixi'VN
-templates already use for their images:
+templates already use for their images. It converts automatically from the first day of
+development (`npm run dev`) as well as in the build, so what you test is what you ship, the files
+keep the best quality and packaging stays fast:
 
 ```ts
 import { ffmpeg } from "@assetpack/core/ffmpeg";
