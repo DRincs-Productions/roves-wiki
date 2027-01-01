@@ -46,6 +46,10 @@ publishes the same downloads:
 | Linux x64, portable | `roves-packmaster_linux.zip` | Extract it and run `roves-packmaster`. Keep `roves` next to it. Built on Ubuntu 24.04: it needs a distribution with at least the same glibc (2.39) and WebKitGTK 4.1 installed. |
 | macOS (Apple silicon) | `roves-packmaster_macos.dmg` | Open the disk image and drag *Roves Packmaster* onto *Applications*. The same app is also published as `roves-packmaster_macos.zip`. |
 
+The downloads are not code-signed, so the system can warn the first time you open them. On
+Windows choose **More info**, then **Run anyway**. On macOS, see
+<DynamicLink href="/docs/faq#macos-first-launch">the steps for an app that isn't notarized</DynamicLink>.
+
 Every download carries Packmaster and `roves`, the
 <DynamicLink href="/docs/cli">Roves CLI</DynamicLink> that does the packaging; Packmaster
 always runs its own copy, never another `roves` you installed, so in the portable zips keep
