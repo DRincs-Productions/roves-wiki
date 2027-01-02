@@ -9,15 +9,14 @@ import { saves } from "@drincs/roves-api/saves";
 await saves.writeText("slot-1", gameState); // any JSON-serializable value, not just a string
 const saved = await saves.readJSON<typeof gameState>("slot-1");
 
-await saves.list();       // ["slot-1", "autosave", ...] — local disk only, see the Callout below
+await saves.list();       // ["slot-1", "autosave", ...]
 await saves.getMostRecent(); // { key: "slot-1", modifiedMs: 1735689600000 } | null
 await saves.delete("slot-1");
 await saves.clear();      // delete every save — a "reset save data" button, not routine use
 ```
 
 See <DynamicLink href="/docs/integrations/saves">Save-game storage</DynamicLink> for where
-these actually land on disk (it depends on how the game was shipped) and how Steam Cloud sync
-works. Check <DynamicLink href="/docs/roves-api/core">core</DynamicLink>'s `isAvailable()`
+these actually land on disk and how Roves recovers a damaged save. Check <DynamicLink href="/docs/roves-api/core">core</DynamicLink>'s `isAvailable()`
 before calling any of this if your code might also run outside Roves.
 
 ## API
@@ -48,10 +47,8 @@ interface SavesApi {
 - **`key` accepts a `number` as well as a `string`** — handy for a numeric save-slot id;
   it's converted to a string before being sent over the wire, so `saves.write(3, data)` and
   `saves.write("3", data)` land on the same save.
-- **`getMostRecent()`** answers "which save is newest" without reading (or downloading) any
-  save's own content — see <DynamicLink href="/docs/integrations/saves">Save-game
-  storage</DynamicLink>'s Steam Cloud section for why this, unlike `list()`, can see a save
-  made on another machine before anything pulls it down locally.
+- **`getMostRecent()`** answers "which save is newest" without reading any save's own
+  content.
 - **`isAvailable()`** is `true` in a normally launched desktop game. It's `false` where there
   is nowhere to store saves (for example a console port with no save API wired up yet), and
   every method then degrades to a harmless default (`false`/`null`/`[]`) instead of

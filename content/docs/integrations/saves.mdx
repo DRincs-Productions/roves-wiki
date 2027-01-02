@@ -1,6 +1,6 @@
 ---
 title: Save-game storage
-description: Where player saves live, how Roves picks a location, and Steam Cloud sync.
+description: Where player saves live, how Roves picks a location, and how damaged saves are recovered.
 ---
 
 Roves has a built-in save-data API — an async, origin-scoped key/value store your game's own
@@ -26,7 +26,7 @@ Roves) has no `saves:` handler to answer at all.
 <Callout title="Not IndexedDB itself" type="info">
 Roves also ships the engine's own (unmodified, upstream) IndexedDB implementation, and it
 works. This API exists alongside it as the *recommended* path specifically because it, not
-IndexedDB, is the one Roves actively manages the location of and syncs to Steam Cloud — see
+IndexedDB, is the one Roves keeps as plain files in a known folder and protects with a copy — see
 below.
 </Callout>
 
@@ -40,6 +40,29 @@ installation's player profile, next to Chromium's own storage (`localStorage`, I
 See <DynamicLink href="/docs/player#saves-one-profile-per-installation">the player's profile
 folders</DynamicLink> for each platform. Saves survive restarts and updates of the game
 folder; moving or renaming the game folder starts a new profile.
+
+<Callout title="No Steam Cloud sync yet" type="warn">
+The desktop player does not send saves to Steam Cloud: they stay on the player's computer.
+</Callout>
+
+## Damaged saves are recovered
+
+A save can be damaged without your game doing anything wrong: a power cut, a failing disk,
+another program. From player v0.10.9 on, Roves protects every save written with this API:
+
+- **A copy of each save** is kept in `saves-backup`, next to the `saves` folder. When a save turns
+  out to be damaged, `read` returns the copy and repairs the file. Your game does nothing and
+  the player loses no progress.
+- **Your changes always win.** If you or a player edits or replaces a file in `saves`, Roves uses
+  the new file and refreshes the copy.
+- **Deleted stays deleted.** `delete` and `clear` also remove the copies, and a save file
+  deleted by hand does not come back.
+- **A busy file is not a failed save.** On Windows an antivirus can hold a file for a moment;
+  Roves tries again for half a second before `write` returns `false`.
+
+The copy protects the file, not its content: if your game writes a wrong state, that is what
+gets copied. Keep more than one slot, or an autosave next to the manual saves. `localStorage`
+and IndexedDB are not covered.
 
 ## Letting a player export/import a save as a file
 
