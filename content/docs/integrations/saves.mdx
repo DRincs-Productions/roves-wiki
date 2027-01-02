@@ -64,6 +64,10 @@ The copy protects the file, not its content: if your game writes a wrong state, 
 gets copied. Keep more than one slot, or an autosave next to the manual saves. `localStorage`
 and IndexedDB are not covered.
 
+For a save made while the game closes, write to `localStorage` first and then to `saves`, and load
+the newer of the two: a `saves` write started at the very last moment can be lost with the page.
+The Pixi'VN templates do this from `create-pixi-vn` 2.3.14 on.
+
 ## Letting a player export/import a save as a file
 
 The `saves` API above is for your game's own in-app save slots. For a separate "download my
